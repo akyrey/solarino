@@ -30,7 +30,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', update)
   }, [])
   useEffect(() => {
-    document.title = `${page.label} · Solar dashboard`
+    document.title = `${page.label} · Solarino`
   }, [page])
 
   return (

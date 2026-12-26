@@ -14,12 +14,12 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"fronius-dashboard/internal/collector"
-	"fronius-dashboard/internal/config"
-	"fronius-dashboard/internal/fronius"
-	"fronius-dashboard/internal/httpapi"
-	"fronius-dashboard/internal/store"
-	"fronius-dashboard/web"
+	"github.com/akyrey/solarino/internal/collector"
+	"github.com/akyrey/solarino/internal/config"
+	"github.com/akyrey/solarino/internal/fronius"
+	"github.com/akyrey/solarino/internal/httpapi"
+	"github.com/akyrey/solarino/internal/store"
+	"github.com/akyrey/solarino/web"
 )
 
 const (
@@ -43,7 +43,7 @@ func run(ctx context.Context, address string) error {
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "fronius-demo")
+	dir, err := os.MkdirTemp("", "solarino-demo")
 	if err != nil {
 		return err
 	}

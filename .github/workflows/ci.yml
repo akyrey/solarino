@@ -52,11 +52,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - run: docker build --tag fronius-dashboard .
+      - run: docker build --tag solarino .
       - name: Start the container and wait until it is healthy
         run: |
           docker run --detach --name dashboard --read-only --tmpfs /tmp --cap-drop ALL \
-            --env INVERTER_URL=http://127.0.0.1:1 --env START_DATE=2026-12-01 fronius-dashboard
+            --env INVERTER_URL=http://127.0.0.1:1 --env START_DATE=2026-12-01 solarino
           for _ in $(seq 30); do
             docker exec dashboard /dashboard healthcheck && exit 0
             sleep 1

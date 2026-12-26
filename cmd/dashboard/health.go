@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"fronius-dashboard/internal/config"
+	"github.com/akyrey/solarino/internal/config"
 )
 
 const healthTimeout = 4 * time.Second

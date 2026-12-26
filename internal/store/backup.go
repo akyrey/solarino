@@ -13,7 +13,7 @@ import (
 
 const backupsKept = 30
 
-var backupName = regexp.MustCompile(`^fronius-\d{4}-\d{2}-\d{2}\.db$`)
+var backupName = regexp.MustCompile(`^solarino-\d{4}-\d{2}-\d{2}\.db$`)
 
 // Backup writes the day's copy of the database into dir, unless it exists, and removes the oldest
 // copies beyond the last 30. It reports whether it created a copy.
@@ -21,7 +21,7 @@ func (s *Store) Backup(ctx context.Context, dir string, day time.Time) (bool, er
 	if err := os.MkdirAll(dir, directoryAccess); err != nil {
 		return false, fmt.Errorf("create backup folder: %w", err)
 	}
-	target := filepath.Join(dir, "fronius-"+dateOf(day)+".db")
+	target := filepath.Join(dir, "solarino-"+dateOf(day)+".db")
 	if _, err := os.Stat(target); err == nil {
 		return false, nil
 	} else if !errors.Is(err, fs.ErrNotExist) {

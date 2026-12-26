@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"fronius-dashboard/internal/fronius"
+	"github.com/akyrey/solarino/internal/fronius"
 )
 
 // DayTotal summarises the readings of one local day. Optional values are nil when nothing was recorded.

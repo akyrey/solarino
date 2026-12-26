@@ -5,9 +5,9 @@ import (
 	"slices"
 	"time"
 
-	"fronius-dashboard/internal/collector"
-	"fronius-dashboard/internal/fronius"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/collector"
+	"github.com/akyrey/solarino/internal/fronius"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 // verdict is what a rule concludes from one look at the data.

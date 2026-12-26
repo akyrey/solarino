@@ -3,8 +3,8 @@ package collector
 import (
 	"time"
 
-	"fronius-dashboard/internal/fronius"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/fronius"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 // Snapshot is the outcome of the latest live request.

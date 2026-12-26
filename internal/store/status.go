@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"fronius-dashboard/internal/fronius"
+	"github.com/akyrey/solarino/internal/fronius"
 )
 
 // State tells how the inverter answers live requests.

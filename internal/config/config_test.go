@@ -19,7 +19,7 @@ func TestLoadUsesDefaultsForOptionalSettings(t *testing.T) {
 	if want := time.Date(2026, 11, 30, 23, 0, 0, 0, time.UTC); !got.StartDate.Equal(want) {
 		t.Errorf("start = %v, want midnight in Rome, %v", got.StartDate, want)
 	}
-	if got.DatabasePath != "data/fronius.db" || got.BackupDir != "data/backups" {
+	if got.DatabasePath != "data/solarino.db" || got.BackupDir != "data/backups" {
 		t.Errorf("paths = %q, %q", got.DatabasePath, got.BackupDir)
 	}
 	if got.ListenAddress != "127.0.0.1:8080" {

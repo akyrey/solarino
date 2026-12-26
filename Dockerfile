@@ -23,7 +23,7 @@ FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /out/dashboard /dashboard
 COPY --from=build --chown=nonroot:nonroot /out/data /data
 COPY --from=build --chown=nonroot:nonroot /out/backups /backups
-ENV DATABASE_PATH=/data/fronius.db BACKUP_DIR=/backups LISTEN_ADDRESS=:8080
+ENV DATABASE_PATH=/data/solarino.db BACKUP_DIR=/backups LISTEN_ADDRESS=:8080
 VOLUME ["/data", "/backups"]
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD ["/dashboard", "healthcheck"]

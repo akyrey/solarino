@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"fronius-dashboard/internal/fronius"
+	"github.com/akyrey/solarino/internal/fronius"
 )
 
 var (
@@ -190,7 +190,7 @@ func TestBackupIsACompleteDatabase(t *testing.T) {
 	if !created {
 		t.Error("no backup was created")
 	}
-	copied := open(t, filepath.Join(dir, "fronius-2026-12-25.db"))
+	copied := open(t, filepath.Join(dir, "solarino-2026-12-25.db"))
 	if n := count(t, copied, "readings"); n != 1 {
 		t.Errorf("backup holds %d readings, want 1", n)
 	}
@@ -202,10 +202,10 @@ func TestBackupIsACompleteDatabase(t *testing.T) {
 func TestBackupReplacesAnInterruptedOneAndKeepsThirty(t *testing.T) {
 	s := newStore(t)
 	dir := t.TempDir()
-	must(t, os.WriteFile(filepath.Join(dir, "fronius-2026-12-25.db.partial"), []byte("half"), 0o600))
-	must(t, os.WriteFile(filepath.Join(dir, "fronius-notes.db"), []byte("mine"), 0o600))
+	must(t, os.WriteFile(filepath.Join(dir, "solarino-2026-12-25.db.partial"), []byte("half"), 0o600))
+	must(t, os.WriteFile(filepath.Join(dir, "solarino-notes.db"), []byte("mine"), 0o600))
 	for i := range 35 {
-		name := "fronius-" + day.AddDate(0, 0, -1-i).Format(time.DateOnly) + ".db"
+		name := "solarino-" + day.AddDate(0, 0, -1-i).Format(time.DateOnly) + ".db"
 		must(t, os.WriteFile(filepath.Join(dir, name), []byte("old"), 0o600))
 	}
 
@@ -218,8 +218,8 @@ func TestBackupReplacesAnInterruptedOneAndKeepsThirty(t *testing.T) {
 	for _, entry := range entries {
 		names = append(names, entry.Name())
 	}
-	if len(names) != 31 || !slices.Contains(names, "fronius-notes.db") || !slices.Contains(names, "fronius-2026-12-25.db") ||
-		!slices.Contains(names, "fronius-2026-11-26.db") || slices.Contains(names, "fronius-2026-11-25.db") {
+	if len(names) != 31 || !slices.Contains(names, "solarino-notes.db") || !slices.Contains(names, "solarino-2026-12-25.db") ||
+		!slices.Contains(names, "solarino-2026-11-26.db") || slices.Contains(names, "solarino-2026-11-25.db") {
 		t.Errorf("kept %v", names)
 	}
 }

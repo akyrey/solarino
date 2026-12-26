@@ -13,8 +13,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"fronius-dashboard/internal/config"
-	"fronius-dashboard/internal/fronius"
+	"github.com/akyrey/solarino/internal/config"
+	"github.com/akyrey/solarino/internal/fronius"
 )
 
 const (

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"fronius-dashboard/internal/collector"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/collector"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 const contentPolicy = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"

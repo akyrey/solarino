@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"fronius-dashboard/internal/fronius"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/fronius"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 func send(t *testing.T, s *Server, method, path, body string, headers ...string) *httptest.ResponseRecorder {
@@ -71,6 +71,7 @@ func TestReportDownloads(t *testing.T) {
 func TestTariffsCanBeChanged(t *testing.T) {
 	s := newServer(t)
 
+	send(t, s, http.MethodPut, "/api/tariffs/2026-12-01", `{"pricePerKwh":0.25}`)
 	saved := read[[]tariffData](t, send(t, s, http.MethodPut, "/api/tariffs/2027-05-01", `{"pricePerKwh":0.387}`))
 	deleted := read[[]tariffData](t, send(t, s, http.MethodDelete, "/api/tariffs/2026-12-01", ""))
 

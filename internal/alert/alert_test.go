@@ -16,9 +16,9 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"fronius-dashboard/internal/collector"
-	"fronius-dashboard/internal/fronius"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/collector"
+	"github.com/akyrey/solarino/internal/fronius"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 var place = Location{42.5, 12.5}

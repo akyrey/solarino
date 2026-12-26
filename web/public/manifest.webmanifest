@@ -1,6 +1,6 @@
 {
-  "name": "Solar dashboard",
-  "short_name": "Solar",
+  "name": "Solarino",
+  "short_name": "Solarino",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f9f9f9",

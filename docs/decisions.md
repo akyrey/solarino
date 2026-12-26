@@ -6,7 +6,8 @@ Decisions made during implementation without asking, newest phase last. Each can
 
 1. **Hostname instead of IP.** The collector accepts a name such as `http://inverter.example.lan`. A proxy failure (one 502 seen)
    only delays data, because gaps are refilled. Change `INVERTER_URL` once the inverter has a fixed IP.
-2. **No household details in the repository.** Addresses, dates and prices in examples and tests are invented.
+2. **No household details in the repository.** Addresses, dates and prices are invented. The recorded inverter answers used
+   for tests are real, but without device identifiers and with an invented lifetime counter.
 3. **Two-minute wait at every start.** The plan was to save the time of the last archive request. Waiting is simpler and also
    safe if the program crashes in the middle of a request. The cost is that history starts updating two minutes later.
 4. **Today first, then the missing day that waited longest.** The current day is downloaded every 30 minutes. Missing days fill the time between.
@@ -21,8 +22,8 @@ Decisions made during implementation without asking, newest phase last. Each can
 10. **SQLite driver `modernc.org/sqlite`.** It needs no C compiler, which keeps the container small and simple to build.
     Upgrades are plain SQL files, without a migration library.
 11. **No tables yet for prices and alerts.** They are added in phases 5 and 6, together with the code that uses them.
-12. **Backups** are written once per calendar day. Only files named `fronius-YYYY-MM-DD.db` are ever removed.
-13. **Each finished phase is committed** to `main` locally. Nothing is pushed.
+12. **Backups** are written once per calendar day. Only files named `solarino-YYYY-MM-DD.db` are ever removed.
+13. **Each finished phase is one commit** on `main`.
 14. **Go 1.27.5 or newer is required.** Go 1.27.4 has four known flaws in code this program uses. With 1.27.4 installed, Go
     downloads the newer version by itself.
 15. **CI checks for known vulnerabilities** with `govulncheck`.
@@ -44,16 +45,13 @@ Decisions made during implementation without asking, newest phase last. Each can
 
 ## Phase 4: deployment (2026-12-26)
 
-24. **Not deployed, and the image is not built yet.** Docker was not running on the development computer, and the names of the
-    Traefik network and Authentik middleware are unknown. Verified without Docker: the base images exist, the Compose file is
-    valid, the Linux programs for x86 and ARM build, and the program and its health check work with the container's settings.
-    CI builds and starts the image.
+24. **The image is built and started by CI only.** The routing through Traefik and Authentik still has to be checked on the server.
 25. **Compose refuses to start without an Authentik middleware name,** so the dashboard cannot be opened to everybody by accident.
 26. **The container is locked down:** no root user, read-only file system, no extra privileges, no published port.
 
 ## Phase 5: reports (2026-12-26)
 
-27. **A price applies to all production.** Change it in the settings.
+27. **No price is built in.** Set it under Settings, valid from the first day of production. It applies to all production.
 28. **Up to 62 days are listed by day, longer periods by month.** The CSV file always has one line per day.
 29. **The CSV file uses commas, decimal points and ISO dates.** Excel with Italian settings needs *Data > From Text/CSV* to open it.
 30. **Last year is compared only if every one of those days was fully recorded.** Today is left out on both sides. So the first comparison appears in December 2027.

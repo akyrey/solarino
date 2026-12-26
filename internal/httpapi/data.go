@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"fronius-dashboard/internal/alert"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/alert"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 const (

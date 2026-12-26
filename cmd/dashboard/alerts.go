@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"fronius-dashboard/internal/alert"
-	"fronius-dashboard/internal/config"
+	"github.com/akyrey/solarino/internal/alert"
+	"github.com/akyrey/solarino/internal/config"
 )
 
 // newNotifier returns nil if notifications are not configured.
@@ -34,5 +34,5 @@ func sendTestAlert(ctx context.Context, getenv func(string) string) error {
 	if notifier == nil {
 		return errors.New("notifications are not configured, see .env.example")
 	}
-	return notifier.Notify(ctx, "Solar dashboard", "Test: alerts will arrive here.")
+	return notifier.Notify(ctx, "Solarino", "Test: alerts will arrive here.")
 }

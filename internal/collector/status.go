@@ -4,8 +4,8 @@ import (
 	"errors"
 	"time"
 
-	"fronius-dashboard/internal/fronius"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/fronius"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 func statusOf(live fronius.Live, err error, now time.Time) store.Status {

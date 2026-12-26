@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"time"
 
-	"fronius-dashboard/internal/report"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/report"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 const (

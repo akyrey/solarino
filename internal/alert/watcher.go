@@ -9,8 +9,8 @@ import (
 	"slices"
 	"time"
 
-	"fronius-dashboard/internal/collector"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/collector"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 const (

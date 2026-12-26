@@ -13,8 +13,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"fronius-dashboard/internal/fronius"
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/fronius"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 var errOffline = errors.New("inverter offline")

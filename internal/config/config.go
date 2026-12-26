@@ -65,7 +65,7 @@ func Load(getenv func(string) string) (Config, error) {
 	return Config{
 		InverterURL:   inverterURL,
 		StartDate:     startDate,
-		DatabasePath:  cmp.Or(getenv("DATABASE_PATH"), "data/fronius.db"),
+		DatabasePath:  cmp.Or(getenv("DATABASE_PATH"), "data/solarino.db"),
 		BackupDir:     cmp.Or(getenv("BACKUP_DIR"), "data/backups"),
 		ListenAddress: cmp.Or(getenv("LISTEN_ADDRESS"), "127.0.0.1:8080"),
 		Latitude:      latitude,

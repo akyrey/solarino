@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"fronius-dashboard/internal/config"
+	"github.com/akyrey/solarino/internal/config"
 )
 
 func TestTestAlert(t *testing.T) {

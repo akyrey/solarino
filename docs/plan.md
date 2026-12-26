@@ -1,4 +1,4 @@
-# Implementation plan: Fronius dashboard
+# Implementation plan: Solarino
 
 Custom dashboard and reports for a Fronius Primo 6.0-1 (Datamanager card, no Smart Meter).
 Production data only. Agreed on 2026-12-26.

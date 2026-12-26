@@ -5,7 +5,7 @@ import (
 	"math"
 	"time"
 
-	"fronius-dashboard/internal/store"
+	"github.com/akyrey/solarino/internal/store"
 )
 
 // Longer periods are listed by month instead of by day.

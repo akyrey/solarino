@@ -1,4 +1,4 @@
-module fronius-dashboard
+module github.com/akyrey/solarino
 
 go 1.27.5
 

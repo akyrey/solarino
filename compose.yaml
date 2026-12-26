@@ -2,7 +2,7 @@
 services:
   dashboard:
     build: .
-    image: fronius-dashboard
+    image: solarino
     restart: unless-stopped
     environment:
       INVERTER_URL: ${INVERTER_URL:?}
@@ -24,12 +24,12 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: ${TRAEFIK_NETWORK:?}
-      traefik.http.routers.solar.rule: Host(`${DASHBOARD_HOST:?}`)
-      traefik.http.routers.solar.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
-      traefik.http.routers.solar.tls: "true"
+      traefik.http.routers.solarino.rule: Host(`${DASHBOARD_HOST:?}`)
+      traefik.http.routers.solarino.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.solarino.tls: "true"
       # Without this line, everybody who reaches Traefik can open the dashboard.
-      traefik.http.routers.solar.middlewares: ${AUTHENTIK_MIDDLEWARE:?}
-      traefik.http.services.solar.loadbalancer.server.port: "8080"
+      traefik.http.routers.solarino.middlewares: ${AUTHENTIK_MIDDLEWARE:?}
+      traefik.http.services.solarino.loadbalancer.server.port: "8080"
 
 volumes:
   data:

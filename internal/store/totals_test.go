@@ -5,7 +5,7 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"fronius-dashboard/internal/fronius"
+	"github.com/akyrey/solarino/internal/fronius"
 )
 
 func TestDayTotalsFollowLocalDaysWhenTheClockChanges(t *testing.T) {

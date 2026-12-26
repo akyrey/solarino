@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"fronius-dashboard/internal/fronius"
+	"github.com/akyrey/solarino/internal/fronius"
 )
 
 // DayState tells how far the download of one day has come.
