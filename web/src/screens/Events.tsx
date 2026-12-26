@@ -22,6 +22,24 @@ export function EventsScreen() {
         {(data) => (
           <>
             <section className="card">
+              <h2>Alerts</h2>
+              {data.alerts.length === 0 ? (
+                <p className="empty">None so far.</p>
+              ) : (
+                <ul className="alerts">
+                  {data.alerts.map((alert) => (
+                    <li key={`${alert.openedAt} ${alert.title}`}>
+                      <h3>{alert.title}</h3>
+                      <p>{alert.message}</p>
+                      <p className="note">
+                        {dateAndTime(alert.openedAt)} – {alert.closedAt ? dateAndTime(alert.closedAt) : <strong>⚠ Still open</strong>}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            <section className="card">
               <h2>Inverter errors and events</h2>
               {data.inverter.length === 0 ? (
                 <p className="empty">None recorded. The inverter is working normally.</p>

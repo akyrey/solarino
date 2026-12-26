@@ -7,6 +7,11 @@ services:
     environment:
       INVERTER_URL: ${INVERTER_URL:?}
       START_DATE: ${START_DATE:?}
+      LATITUDE: ${LATITUDE:-}
+      LONGITUDE: ${LONGITUDE:-}
+      HOME_ASSISTANT_URL: ${HOME_ASSISTANT_URL:-}
+      HOME_ASSISTANT_TOKEN: ${HOME_ASSISTANT_TOKEN:-}
+      HOME_ASSISTANT_NOTIFY_SERVICE: ${HOME_ASSISTANT_NOTIFY_SERVICE:-}
     volumes:
       - data:/data
       - ${BACKUP_FOLDER:-./backups}:/backups

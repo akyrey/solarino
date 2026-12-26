@@ -14,10 +14,10 @@ beforeEach(() => {
   window.location.hash = ''
   vi.stubGlobal('scrollTo', vi.fn())
   answers = {
-    '/api/live': live, '/api/readings': [], '/api/summary': [], '/api/events': { inverter: [], contact: [] },
+    '/api/live': live, '/api/readings': [], '/api/summary': [], '/api/events': { alerts: [], inverter: [], contact: [] },
     '/api/tariffs': [{ validFrom: '2026-12-01', pricePerKwh: 0.25 }],
     '/api/reports': { days: 0, rows: [] },
-    '/api/status': { startDate: '2026-12-01', lastDownload: null, missingDays: 2 },
+    '/api/status': { startDate: '2026-12-01', lastDownload: null, missingDays: 2, sendsAlerts: false },
   }
   vi.stubGlobal('fetch', vi.fn(async (path: string) => {
     const data = answers[path.split('?')[0]]
@@ -83,6 +83,17 @@ test('opens every page', async () => {
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
     cleanup()
   }
+})
+
+test('lists open and solved alerts', async () => {
+  const alert = { title: 'Inverter very hot', message: 'Check the air flow.', openedAt: '2026-12-26T11:00:00Z' }
+  answers['/api/events'] = {
+    alerts: [{ ...alert, closedAt: null }, { ...alert, closedAt: '2026-12-26T12:00:00Z' }], inverter: [], contact: [],
+  }
+  await open('events')
+
+  expect(await screen.findAllByText('Inverter very hot')).toHaveLength(2)
+  expect(screen.getAllByText('⚠ Still open')).toHaveLength(1)
 })
 
 test('a report shows earnings, last year and missing prices', async () => {

@@ -27,7 +27,9 @@ type Server struct {
 	StartDate time.Time
 	// App holds the built web app.
 	App fs.FS
-	Log *slog.Logger
+	// SendsAlerts tells whether alerts reach a phone, or are only listed.
+	SendsAlerts bool
+	Log         *slog.Logger
 }
 
 // Handler returns the handler for all requests.

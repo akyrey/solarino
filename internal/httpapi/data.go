@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"fronius-dashboard/internal/alert"
 	"fronius-dashboard/internal/store"
 )
 
@@ -130,6 +131,13 @@ type contactData struct {
 	State store.State `json:"state"`
 }
 
+type alertData struct {
+	Title    string     `json:"title"`
+	Message  string     `json:"message"`
+	OpenedAt time.Time  `json:"openedAt"`
+	ClosedAt *time.Time `json:"closedAt"`
+}
+
 func (s *Server) events(r *http.Request) (any, error) {
 	first, last, err := s.period(r, maxSummaryDays)
 	if err != nil {
@@ -144,10 +152,18 @@ func (s *Server) events(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	alerts, err := s.Store.Alerts(r.Context(), first, end)
+	if err != nil {
+		return nil, err
+	}
 	data := struct {
+		Alerts   []alertData   `json:"alerts"`
 		Inverter []eventData   `json:"inverter"`
 		Contact  []contactData `json:"contact"`
-	}{Inverter: []eventData{}, Contact: []contactData{}}
+	}{Alerts: []alertData{}, Inverter: []eventData{}, Contact: []contactData{}}
+	for _, a := range alerts {
+		data.Alerts = append(data.Alerts, alertData{alert.Title(a.Rule), a.Message, a.OpenedAt, a.ClosedAt})
+	}
 	for _, e := range events {
 		data.Inverter = append(data.Inverter, eventData{e.Time, string(e.Kind), e.Code, e.Description, e.Details})
 	}
@@ -166,7 +182,8 @@ func (s *Server) status(r *http.Request) (any, error) {
 		StartDate    string     `json:"startDate"`
 		LastDownload *time.Time `json:"lastDownload"`
 		MissingDays  int        `json:"missingDays"`
-	}{StartDate: s.StartDate.Format(time.DateOnly)}
+		SendsAlerts  bool       `json:"sendsAlerts"`
+	}{StartDate: s.StartDate.Format(time.DateOnly), SendsAlerts: s.SendsAlerts}
 	for _, state := range days {
 		if data.LastDownload == nil || state.AttemptedAt.After(*data.LastDownload) {
 			data.LastDownload = &state.AttemptedAt

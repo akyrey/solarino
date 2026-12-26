@@ -462,3 +462,27 @@ thead th {
 .number {
   text-align: right;
 }
+
+.alerts {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.alerts li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--grid);
+}
+
+.alerts li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.alerts :is(h3, p) {
+  margin: 0;
+}
+
+.alerts strong {
+  color: var(--text);
+}

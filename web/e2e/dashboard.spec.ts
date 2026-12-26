@@ -52,6 +52,7 @@ test('events are listed', async ({ page }) => {
   await open(page, 'Events')
 
   await expect(page.getByText('Power limitation 20%').first()).toBeVisible()
+  await expect(page.getByText('⚠ Still open')).toBeVisible()
 })
 
 test('a report can be downloaded and follows price changes', async ({ page, isMobile }) => {
@@ -63,7 +64,7 @@ test('a report can be downloaded and follows price changes', async ({ page, isMo
   expect((await download).suggestedFilename()).toMatch(/^solar-report-.*\.pdf$/)
 
   await open(page, 'Settings')
-  await page.getByLabel('From').fill('2030-01-01')
+  await page.getByLabel('From', { exact: true }).fill('2030-01-01')
   await page.getByLabel('Euros per kWh').fill('0.387')
   await page.getByRole('button', { name: 'Save price' }).click()
   await expect(page.getByText('€0.387')).toBeVisible()

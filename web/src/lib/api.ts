@@ -41,11 +41,12 @@ export type DaySummary = {
 }
 
 export type Events = {
+  alerts: { title: string; message: string; openedAt: string; closedAt: string | null }[]
   inverter: { time: string; kind: 'error' | 'event'; code: number; description: string }[]
   contact: { time: string; state: 'online' | 'device_error' | 'unreachable' }[]
 }
 
-export type Status = { startDate: string; lastDownload: string | null; missingDays: number }
+export type Status = { startDate: string; lastDownload: string | null; missingDays: number; sendsAlerts: boolean }
 
 export type Tariff = { validFrom: string; pricePerKwh: number }
 

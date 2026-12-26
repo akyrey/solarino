@@ -16,6 +16,11 @@ export function SettingsScreen() {
               <Tile label="Collecting since" value={shortDate(data.startDate)} />
               <Tile label="Last download" value={dateAndTime(data.lastDownload)} />
               <Tile label="Days still to download" value={String(data.missingDays)} note={data.missingDays > 0 ? 'About 2 minutes each' : undefined} />
+              <Tile
+                label="Phone notifications"
+                value={data.sendsAlerts ? 'On' : 'Off'}
+                note={data.sendsAlerts ? 'Through Home Assistant' : 'Alerts are only listed under Events'}
+              />
             </dl>
           </section>
         )}

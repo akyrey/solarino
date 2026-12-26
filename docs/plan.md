@@ -64,7 +64,7 @@ downloading the same day again is harmless.
 - `status_changes`: one row each time the inverter answers differently
 - `tariffs` (phase 5): valid-from date, price per kWh in integer micro-euros
 - `collection_days`: local date, last attempt, complete or not. Drives gap filling
-- `alerts` (phase 6): rule, opened, closed, notified
+- `alerts` (phase 6): rule, message, opened, closed, and which notifications were delivered
 
 Timestamps are stored in UTC and grouped by Europe/Rome days. Totals come from `readings`, never from the inverter's counters.
 
@@ -81,7 +81,7 @@ The app checks them at startup and stops with a clear message if one is missing.
 
 ## Phases
 
-Progress: phases 1 to 3 and 5 completed on 2026-12-26. Phase 4 is ready but not yet deployed (see decision 24). The overnight record needs the collector to run for a few nights.
+Progress: phases 1 to 3 and 5 completed on 2026-12-26. Phase 4 is ready but not yet deployed (see decision 24). Phase 6 is built and tested against a simulated Home Assistant, but no alert has reached a real phone yet, and the limits are estimates (see decision 34). The overnight record needs the collector to run for a few nights.
 
 Each phase is written test-first, with at least 80% coverage, and ends with something usable.
 

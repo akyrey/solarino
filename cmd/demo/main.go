@@ -63,6 +63,9 @@ func run(ctx context.Context, address string) error {
 	if err := database.SaveTariff(ctx, store.Tariff{ValidFrom: start, MicroEuros: 250_000}); err != nil {
 		return err
 	}
+	if err := addAlerts(ctx, database, today); err != nil {
+		return err
+	}
 	app, err := web.App()
 	if err != nil {
 		return err
@@ -72,6 +75,24 @@ func run(ctx context.Context, address string) error {
 	}
 	fmt.Println("Demo with invented data at http://" + address)
 	return httpapi.Serve(ctx, address, server.Handler())
+}
+
+func addAlerts(ctx context.Context, database *store.Store, today time.Time) error {
+	opened := today.AddDate(0, 0, -20).Add(11 * time.Hour)
+	if err := database.OpenAlert(ctx, "contact", "The inverter has not answered for 30 minutes, although it is day.", opened); err != nil {
+		return err
+	}
+	alerts, err := database.OpenAlerts(ctx)
+	if err != nil {
+		return err
+	}
+	for _, a := range alerts {
+		if err := database.CloseAlert(ctx, a.ID, opened.Add(95*time.Minute)); err != nil {
+			return err
+		}
+	}
+	return database.OpenAlert(ctx, "balance", "For 3 days, input 2 has delivered less than usual compared to the other input. "+
+		"Check its panels for shade, dirt or damage.", today.Add(-12*time.Hour))
 }
 
 func fill(ctx context.Context, database *store.Store, start, now time.Time) error {

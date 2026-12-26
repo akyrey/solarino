@@ -138,8 +138,21 @@ func TestSummaryMarksDaysWithGaps(t *testing.T) {
 func TestEventsAreNeverNull(t *testing.T) {
 	recorder := get(t, newServer(t), "/api/events?from=2025-06-01&to=2025-06-30")
 
-	if got := recorder.Body.String(); !strings.Contains(got, `"inverter":[],"contact":[]`) {
+	if got := recorder.Body.String(); !strings.Contains(got, `"alerts":[],"inverter":[],"contact":[]`) {
 		t.Errorf("got %s", got)
+	}
+}
+
+func TestEventsListAlerts(t *testing.T) {
+	s := newServer(t)
+	if err := s.Store.OpenAlert(t.Context(), "heat", "Too hot.", s.StartDate.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+
+	got := read[struct{ Alerts []alertData }](t, get(t, s, "/api/events?from=2025-06-01&to=2025-06-30"))
+
+	if len(got.Alerts) != 1 || got.Alerts[0].Title != "Inverter very hot" || got.Alerts[0].Message != "Too hot." || got.Alerts[0].ClosedAt != nil {
+		t.Errorf("got %+v", got.Alerts)
 	}
 }
 

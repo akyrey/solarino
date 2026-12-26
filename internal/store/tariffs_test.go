@@ -33,7 +33,7 @@ func TestUpgradeKeepsData(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "old.db")
 	s := open(t, path)
 	must(t, s.SaveArchive(t.Context(), day, fronius.ArchiveDay{Readings: []fronius.Reading{{Time: noon}}}, DayState{}))
-	_, err := s.db.ExecContext(t.Context(), "DROP TABLE tariffs; PRAGMA user_version = 1")
+	_, err := s.db.ExecContext(t.Context(), "DROP TABLE tariffs; DROP TABLE alerts; PRAGMA user_version = 1")
 	must(t, err)
 	must(t, s.Close())
 

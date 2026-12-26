@@ -59,3 +59,16 @@ Decisions made during implementation without asking, newest phase last. Each can
 30. **Last year is compared only if the whole period was collected then.** So the first comparison appears in December 2027.
 31. **Best and weakest day** leave out today and days with missing readings.
 32. **PDF library `codeberg.org/go-pdf/fpdf`** (MIT). Its GitHub copy is archived, but releases continue on Codeberg.
+
+## Phase 6: alerts (2026-12-26)
+
+33. **Five simple rules,** listed in the README. Each problem is reported once when it starts and once when it ends, also after a
+    restart. Undelivered notifications are retried every minute.
+34. **The limits are first estimates,** because the collector has not run for weeks yet. Review them in about a month, together
+    with how the inverter behaves at night. They are constants in `internal/alert/rules.go`.
+35. **Daylight is calculated from the date and location,** without a weather service. Without a location, the middle of Italy is
+    used, which is accurate enough for these rules. Snow or very dark weather may still cause a "no production" alert.
+36. **The two DC inputs are compared with their own past,** not with each other, because they may have different numbers of
+    panels. While such an alert is open, the comparison period does not move, so a lasting problem does not become normal.
+37. **Notifications are optional.** Without Home Assistant, alerts are only listed. Turning it on later does not send old ones.
+38. **`test-alert` command added,** so the connection to the phone can be checked without waiting for a fault.

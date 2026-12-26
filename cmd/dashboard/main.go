@@ -14,6 +14,7 @@ import (
 	"time"
 	_ "time/tzdata"
 
+	"fronius-dashboard/internal/alert"
 	"fronius-dashboard/internal/collector"
 	"fronius-dashboard/internal/config"
 	"fronius-dashboard/internal/fronius"
@@ -26,8 +27,15 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	command := func() error { return run(ctx, os.Getenv, os.Stderr) }
-	if len(os.Args) == 2 && os.Args[1] == "healthcheck" {
-		command = func() error { return checkHealth(ctx, os.Getenv) }
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "healthcheck":
+			command = func() error { return checkHealth(ctx, os.Getenv) }
+		case "test-alert":
+			command = func() error { return sendTestAlert(ctx, os.Getenv) }
+		default:
+			command = func() error { return fmt.Errorf("unknown command %q", os.Args[1]) }
+		}
 	}
 	if err := command(); err != nil {
 		fmt.Fprintln(os.Stderr, "dashboard:", err)
@@ -41,6 +49,10 @@ func run(ctx context.Context, getenv func(string) string, logs io.Writer) (err e
 		return err
 	}
 	client, err := fronius.NewClient(settings.InverterURL, nil)
+	if err != nil {
+		return err
+	}
+	notifier, err := newNotifier(settings.HomeAssistant)
 	if err != nil {
 		return err
 	}
@@ -62,15 +74,21 @@ func run(ctx context.Context, getenv func(string) string, logs io.Writer) (err e
 	}, log)
 	server := httpapi.Server{
 		Store: database, Latest: collect.Latest, StartDate: settings.StartDate, App: app, Log: log,
+		SendsAlerts: notifier != nil,
+	}
+	watcher := alert.Watcher{
+		Store: database, Latest: collect.Latest, Notifier: notifier, StartDate: settings.StartDate, Log: log,
+		Place: alert.Location{Latitude: settings.Latitude, Longitude: settings.Longitude},
 	}
 	log.Info("starting", "address", settings.ListenAddress, "since", settings.StartDate.Format(time.DateOnly),
-		"database", settings.DatabasePath)
+		"database", settings.DatabasePath, "notifications", notifier != nil)
 
 	// If the web server fails, the collector stops too, so the whole program can be restarted.
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
 	var wg sync.WaitGroup
 	wg.Go(func() { collect.Run(ctx) })
+	wg.Go(func() { watcher.Run(ctx) })
 	err = httpapi.Serve(ctx, settings.ListenAddress, server.Handler())
 	stop()
 	wg.Wait()
