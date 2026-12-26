@@ -81,7 +81,7 @@ The app checks them at startup and stops with a clear message if one is missing.
 
 ## Phases
 
-Progress: phases 1 to 3 completed on 2026-12-26. The overnight record needs the collector to run for a few nights.
+Progress: phases 1 to 3 completed on 2026-12-26. Phase 4 is ready but not yet deployed (see decision 24). The overnight record needs the collector to run for a few nights.
 
 Each phase is written test-first, with at least 80% coverage, and ends with something usable.
 

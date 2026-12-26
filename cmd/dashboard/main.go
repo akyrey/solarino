@@ -25,7 +25,11 @@ import (
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := run(ctx, os.Getenv, os.Stderr); err != nil {
+	command := func() error { return run(ctx, os.Getenv, os.Stderr) }
+	if len(os.Args) == 2 && os.Args[1] == "healthcheck" {
+		command = func() error { return checkHealth(ctx, os.Getenv) }
+	}
+	if err := command(); err != nil {
 		fmt.Fprintln(os.Stderr, "dashboard:", err)
 		os.Exit(1)
 	}

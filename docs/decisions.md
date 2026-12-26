@@ -41,3 +41,12 @@ Decisions made during implementation without asking, newest phase last. Each can
 21. **Errors 306 and 307 count as normal.** They mean too little light and occur every morning and evening.
 22. **`cmd/demo` serves invented data** for development and browser tests. It never contacts the inverter.
 23. **Date fields follow the language of the device,** as browsers decide this. All other dates use the Italian order.
+
+## Phase 4: deployment (2026-12-26)
+
+24. **Not deployed, and the image is not built yet.** Docker was not running on the development computer, and the names of the
+    Traefik network and Authentik middleware are unknown. Verified without Docker: the base images exist, the Compose file is
+    valid, the Linux programs for x86 and ARM build, and the program and its health check work with the container's settings.
+    CI builds and starts the image.
+25. **Compose refuses to start without an Authentik middleware name,** so the dashboard cannot be opened to everybody by accident.
+26. **The container is locked down:** no root user, read-only file system, no extra privileges, no published port.

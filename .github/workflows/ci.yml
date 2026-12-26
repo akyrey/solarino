@@ -47,3 +47,19 @@ jobs:
           go-version-file: go.mod
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker build --tag fronius-dashboard .
+      - name: Start the container and wait until it is healthy
+        run: |
+          docker run --detach --name dashboard --read-only --tmpfs /tmp --cap-drop ALL \
+            --env INVERTER_URL=http://127.0.0.1:1 --env START_DATE=2026-12-01 fronius-dashboard
+          for _ in $(seq 30); do
+            docker exec dashboard /dashboard healthcheck && exit 0
+            sleep 1
+          done
+          docker logs dashboard
+          exit 1

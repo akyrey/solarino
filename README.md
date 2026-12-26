@@ -25,6 +25,21 @@ arrives after two minutes, and each missing day takes two more. All settings are
 
 Run only one collector or probe at a time, because the inverter's rate limits apply to all of them together.
 
+## Deploy
+
+Runs in Docker on the home server, behind Traefik and Authentik.
+
+1. Copy `.env.example` to `.env` and fill it in. Use the names from your Traefik and Authentik setup.
+2. Create the backup folder and let the program write there: `mkdir -p backups && sudo chown 65532:65532 backups`.
+3. Add the dashboard's address to an application and provider (forward auth) in Authentik.
+4. Start it with `docker compose up --detach --build`.
+5. Open the address in a private browser window. **You must see the Authentik login.** If you see the dashboard,
+   stop it with `docker compose down` and check `AUTHENTIK_MIDDLEWARE`.
+
+The dashboard has no login of its own, and any container in the Traefik network can reach it directly. Use a network that
+only holds services you trust. To restore a backup, stop the container and copy the file to `/data/fronius.db` in the `data`
+volume, removing `fronius.db-wal` and `fronius.db-shm` there.
+
 ## Development
 
 `go run ./cmd/demo` serves the dashboard with invented data at <http://127.0.0.1:8090>, without an inverter.

@@ -1,0 +1,35 @@
+# Runs the dashboard behind an existing Traefik with Authentik. Settings come from .env, see .env.example.
+services:
+  dashboard:
+    build: .
+    image: fronius-dashboard
+    restart: unless-stopped
+    environment:
+      INVERTER_URL: ${INVERTER_URL:?}
+      START_DATE: ${START_DATE:?}
+    volumes:
+      - data:/data
+      - ${BACKUP_FOLDER:-./backups}:/backups
+    networks: [proxy]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # No "ports" on purpose: the dashboard has no login, so only Traefik may reach it.
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:?}
+      traefik.http.routers.solar.rule: Host(`${DASHBOARD_HOST:?}`)
+      traefik.http.routers.solar.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.solar.tls: "true"
+      # Without this line, everybody who reaches Traefik can open the dashboard.
+      traefik.http.routers.solar.middlewares: ${AUTHENTIK_MIDDLEWARE:?}
+      traefik.http.services.solar.loadbalancer.server.port: "8080"
+
+volumes:
+  data:
+
+networks:
+  proxy:
+    name: ${TRAEFIK_NETWORK:?}
+    external: true
