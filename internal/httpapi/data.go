@@ -11,8 +11,6 @@ import (
 const (
 	maxReadingDays = 7
 	maxSummaryDays = 366 * 5
-	// A day counts as fully recorded from this share on. Single missing readings do not matter.
-	fullCoverage = 0.98
 )
 
 type liveData struct {
@@ -103,23 +101,17 @@ func (s *Server) summary(r *http.Request) (any, error) {
 		return nil, err
 	}
 	today := s.today()
-	if last.After(today) {
-		last = today
-	}
-	if first.Before(s.StartDate) {
-		first = s.StartDate
-	}
+	first, last = s.collected(first, last)
 	totals, err := s.Store.DayTotals(r.Context(), first, last)
 	if err != nil {
 		return nil, err
 	}
 	data := make([]dayData, 0, len(totals))
 	for _, total := range totals {
-		length := store.NextMidnight(total.Day).Sub(total.Day).Seconds()
 		data = append(data, dayData{
 			Day: total.Day.Format(time.DateOnly), EnergyWh: total.EnergyWh, PeakPowerW: total.PeakPowerW,
 			MomentaryPeakW: total.MomentaryPeakW, MaxTemperatureC: total.MaxTemperatureC,
-			Recorded: total.Day.Equal(today) || total.RecordedSeconds >= length*fullCoverage,
+			Recorded: total.IsRecorded(today),
 		})
 	}
 	return data, nil
@@ -202,6 +194,17 @@ func (s *Server) period(r *http.Request, maxDays int) (first, last time.Time, er
 		return first, last, invalid("This period is too long.")
 	}
 	return first, last, nil
+}
+
+// collected limits a period to the days since collection started. Nothing is left if last is before first.
+func (s *Server) collected(first, last time.Time) (time.Time, time.Time) {
+	if first.Before(s.StartDate) {
+		first = s.StartDate
+	}
+	if today := s.today(); last.After(today) {
+		last = today
+	}
+	return first, last
 }
 
 func (s *Server) today() time.Time {

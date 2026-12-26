@@ -70,8 +70,8 @@ Timestamps are stored in UTC and grouped by Europe/Rome days. Totals come from `
 
 ### API
 
-`GET /api/live`, `/api/readings`, `/api/summary`, `/api/events`, `/api/reports` (JSON, CSV or PDF),
-`/api/tariffs` (GET, POST, PUT, DELETE), `/api/status`, and `/healthz`. JSON responses use one envelope: data, error, metadata.
+`GET /api/live`, `/api/readings`, `/api/summary`, `/api/events`, `/api/reports` (also as `.csv` and `.pdf`),
+`/api/tariffs` (GET, PUT, DELETE), `/api/status`, and `/healthz`. JSON responses use one envelope: data, error, metadata.
 
 ### Configuration
 
@@ -81,7 +81,7 @@ The app checks them at startup and stops with a clear message if one is missing.
 
 ## Phases
 
-Progress: phases 1 to 3 completed on 2026-12-26. Phase 4 is ready but not yet deployed (see decision 24). The overnight record needs the collector to run for a few nights.
+Progress: phases 1 to 3 and 5 completed on 2026-12-26. Phase 4 is ready but not yet deployed (see decision 24). The overnight record needs the collector to run for a few nights.
 
 Each phase is written test-first, with at least 80% coverage, and ends with something usable.
 

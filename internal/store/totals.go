@@ -25,6 +25,15 @@ type DayTotal struct {
 	DC2EnergyWh     *float64
 }
 
+// A day counts as fully recorded from this share on. Single missing readings do not matter.
+const fullCoverage = 0.98
+
+// IsRecorded tells whether the readings cover the whole day. The current day always counts as recorded.
+func (t DayTotal) IsRecorded(today time.Time) bool {
+	length := NextMidnight(t.Day).Sub(t.Day).Seconds()
+	return t.Day.Equal(today) || t.RecordedSeconds >= length*fullCoverage
+}
+
 const selectTotals = `
 SELECT r.key, coalesce(sum(readings.energy_wh), 0), count(readings.time),
        coalesce(sum(readings.interval_seconds), 0), max(readings.power_w),

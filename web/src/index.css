@@ -237,6 +237,7 @@ nav svg {
   border-radius: 0.5rem;
 }
 
+.button,
 button,
 input,
 select {
@@ -253,6 +254,12 @@ button {
   cursor: pointer;
 }
 
+.button {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
 button:disabled {
   opacity: 0.4;
   cursor: default;
@@ -265,6 +272,7 @@ button:disabled {
   gap: 0.75rem;
 }
 
+.controls label > select,
 .controls label > input {
   margin-left: 0.5rem;
 }

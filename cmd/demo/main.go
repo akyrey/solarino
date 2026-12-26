@@ -60,6 +60,9 @@ func run(ctx context.Context, address string) error {
 	if err := fill(ctx, database, start, now); err != nil {
 		return err
 	}
+	if err := database.SaveTariff(ctx, store.Tariff{ValidFrom: start, MicroEuros: 250_000}); err != nil {
+		return err
+	}
 	app, err := web.App()
 	if err != nil {
 		return err

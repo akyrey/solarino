@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { linePath, nearestIndex, niceTicks } from '../charts/scale.ts'
 import { dailyBars, monthlyBars } from './bars.ts'
 import { addDays, addMonths, dateOf, periodRange, shiftPeriod, startOfDay } from './dates.ts'
-import { clock, dateAndTime, energy, power, shortDate, withUnit } from './format.ts'
+import { clock, dateAndTime, energy, euros, pricePerKwh, power, shortDate, withUnit } from './format.ts'
 
 describe('dates', () => {
   test('uses the Italian calendar date, whatever the time zone of the viewer', () => {
@@ -45,6 +45,10 @@ describe('format', () => {
   test('shows missing values as missing, not zero', () => {
     expect([energy(null), power(null), withUnit(undefined, 'V'), clock(null)]).toEqual(['–', '–', '–', '–'])
     expect(withUnit(0, 'V')).toBe('0 V')
+  })
+
+  test('shows amounts in euros', () => {
+    expect([euros(1234.5), pricePerKwh(0.25), pricePerKwh(0.3875)]).toEqual(['€1,234.50', '€0.25', '€0.3875'])
   })
 
   test('uses Italian dates and time', () => {

@@ -19,6 +19,14 @@ export function energy(wattHours: number | null | undefined): string {
 export const power = (watts: number | null | undefined) =>
   watts !== null && watts !== undefined && watts >= 1000 ? `${number(watts / 1000, 2)} kW` : withUnit(watts, 'W')
 
+/** Axis labels for energy, given in watt-hours. */
+export const energyTick = (wattHours: number) => (wattHours === 0 ? '0' : `${wattHours / 1000} kWh`)
+
+const currency = (digits: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: digits })
+const [amount, price] = [currency(2), currency(4)]
+export const euros = (value: number) => amount.format(value)
+export const pricePerKwh = (value: number) => price.format(value)
+
 const moment = (options: Intl.DateTimeFormatOptions) => {
   const format = new Intl.DateTimeFormat(locale, { timeZone, ...options })
   return (value: string | number | null) => (value === null ? missing : format.format(new Date(value)))

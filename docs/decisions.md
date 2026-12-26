@@ -50,3 +50,12 @@ Decisions made during implementation without asking, newest phase last. Each can
     CI builds and starts the image.
 25. **Compose refuses to start without an Authentik middleware name,** so the dashboard cannot be opened to everybody by accident.
 26. **The container is locked down:** no root user, read-only file system, no extra privileges, no published port.
+
+## Phase 5: reports (2026-12-26)
+
+27. **A price applies to all production.** Change it in the settings.
+28. **Up to 62 days are listed by day, longer periods by month.** The CSV file always has one line per day.
+29. **The CSV file uses commas, decimal points and ISO dates.** Excel with Italian settings needs *Data > From Text/CSV* to open it.
+30. **Last year is compared only if the whole period was collected then.** So the first comparison appears in December 2027.
+31. **Best and weakest day** leave out today and days with missing readings.
+32. **PDF library `codeberg.org/go-pdf/fpdf`** (MIT). Its GitHub copy is archived, but releases continue on Codeberg.

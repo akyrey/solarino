@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import type { Live } from './lib/api.ts'
@@ -15,6 +15,8 @@ beforeEach(() => {
   vi.stubGlobal('scrollTo', vi.fn())
   answers = {
     '/api/live': live, '/api/readings': [], '/api/summary': [], '/api/events': { inverter: [], contact: [] },
+    '/api/tariffs': [{ validFrom: '2026-12-01', pricePerKwh: 0.25 }],
+    '/api/reports': { days: 0, rows: [] },
     '/api/status': { startDate: '2026-12-01', lastDownload: null, missingDays: 2 },
   }
   vi.stubGlobal('fetch', vi.fn(async (path: string) => {
@@ -76,9 +78,42 @@ test('shows errors from the server', async () => {
 })
 
 test('opens every page', async () => {
-  for (const [page, heading] of [['history', 'History'], ['technical', 'Technical'], ['events', 'Events'], ['settings', 'Settings']]) {
+  for (const [page, heading] of [['history', 'History'], ['technical', 'Technical'], ['events', 'Events'], ['reports', 'Reports'], ['settings', 'Settings']]) {
     await open(page)
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
     cleanup()
   }
+})
+
+test('a report shows earnings, last year and missing prices', async () => {
+  answers['/api/reports'] = {
+    days: 2, energyWh: 11_000, peakPowerW: 2000, euros: 4.2, unpricedDays: 1, incompleteDays: 0, best: null, worst: null,
+    previousYearWh: 10_000, isMonthly: false,
+    rows: [
+      { start: '2026-11-30', energyWh: 1000, peakPowerW: null, euros: 0, unpricedDays: 1, incompleteDays: 0 },
+      { start: '2026-12-01', energyWh: 10_000, peakPowerW: 2000, euros: 4.2, unpricedDays: 0, incompleteDays: 0 },
+    ],
+  }
+  await open('reports')
+
+  expect(await screen.findByText('+10% against the same days last year')).toBeInTheDocument()
+  expect(screen.getAllByText('€4.20')).toHaveLength(2)
+  expect(screen.getByText('No price set')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', expect.stringMatching(/^\/api\/reports\.pdf\?from=/))
+})
+
+test('saves a new price and shows why one was refused', async () => {
+  await open('settings')
+  fireEvent.change(await screen.findByLabelText('From'), { target: { value: '2027-05-01' } })
+  fireEvent.change(screen.getByLabelText('Euros per kWh'), { target: { value: '0.387' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save price' }))
+
+  await waitFor(() =>
+    expect(fetch).toHaveBeenCalledWith('/api/tariffs/2027-05-01', expect.objectContaining({ method: 'PUT', body: '{"pricePerKwh":0.387}' })),
+  )
+
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ data: null, error: 'Enter a price above 0.' }, { status: 400 }))
+  fireEvent.change(screen.getByLabelText('Euros per kWh'), { target: { value: '1' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save price' }))
+  expect(await screen.findByText('Enter a price above 0.')).toBeInTheDocument()
 })

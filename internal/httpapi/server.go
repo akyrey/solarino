@@ -39,6 +39,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/summary", s.answer(s.summary))
 	mux.HandleFunc("GET /api/events", s.answer(s.events))
 	mux.HandleFunc("GET /api/status", s.answer(s.status))
+	mux.HandleFunc("GET /api/reports", s.answer(s.report))
+	mux.HandleFunc("GET /api/reports.csv", s.reportCSV)
+	mux.HandleFunc("GET /api/reports.pdf", s.reportPDF)
+	mux.HandleFunc("GET /api/tariffs", s.answer(s.tariffs))
+	mux.HandleFunc("PUT /api/tariffs/{day}", s.answer(s.saveTariff))
+	mux.HandleFunc("DELETE /api/tariffs/{day}", s.answer(s.deleteTariff))
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		s.fail(w, &requestError{http.StatusNotFound, "There is nothing at this address."})
 	})

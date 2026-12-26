@@ -54,6 +54,24 @@ test('events are listed', async ({ page }) => {
   await expect(page.getByText('Power limitation 20%').first()).toBeVisible()
 })
 
+test('a report can be downloaded and follows price changes', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'changes shared data, so it runs once')
+  await open(page, 'Reports')
+  await page.getByLabel('Period').selectOption('Last year')
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download PDF' }).click()
+  expect((await download).suggestedFilename()).toMatch(/^solar-report-.*\.pdf$/)
+
+  await open(page, 'Settings')
+  await page.getByLabel('From').fill('2030-01-01')
+  await page.getByLabel('Euros per kWh').fill('0.387')
+  await page.getByRole('button', { name: 'Save price' }).click()
+  await expect(page.getByText('€0.387')).toBeVisible()
+  page.on('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Delete price from 01/01/2030' }).click()
+  await expect(page.getByText('€0.387')).toBeHidden()
+})
+
 test('no page scrolls sideways', async ({ page }) => {
   await page.goto('/')
   for (const link of await page.getByRole('navigation').getByRole('link').all()) {

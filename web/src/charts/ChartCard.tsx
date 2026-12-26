@@ -36,7 +36,7 @@ export function ChartCard({ title, note, legend, columns, rows, children }: Prop
   )
 }
 
-export function DataTable({ label, columns, rows }: { label: string; columns: Column[]; rows: string[][] }) {
+export function DataTable({ label, columns, rows }: { label: string; columns: Column[]; rows: ReactNode[][] }) {
   const align = (index: number) => (columns[index].isNumber ? 'number' : undefined)
   return (
     <div className="table-wrapper" role="region" aria-label={label} tabIndex={0}>

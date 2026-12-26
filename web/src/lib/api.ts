@@ -47,6 +47,24 @@ export type Events = {
 
 export type Status = { startDate: string; lastDownload: string | null; missingDays: number }
 
+export type Tariff = { validFrom: string; pricePerKwh: number }
+
+type DayEnergy = { day: string; energyWh: number }
+
+export type Report = {
+  days: number
+  energyWh: number
+  peakPowerW: number | null
+  euros: number
+  unpricedDays: number
+  incompleteDays: number
+  best: DayEnergy | null
+  worst: DayEnergy | null
+  previousYearWh: number | null
+  isMonthly: boolean
+  rows: { start: string; energyWh: number; peakPowerW: number | null; euros: number; unpricedDays: number; incompleteDays: number }[]
+}
+
 const connectionMessage = 'The dashboard cannot be reached. Reload the page to try again or to log in.'
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {

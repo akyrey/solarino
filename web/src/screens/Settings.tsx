@@ -1,6 +1,7 @@
 import { useData, type Status } from '../lib/api.ts'
 import { dateAndTime, shortDate } from '../lib/format.ts'
 import { Loader, Tile } from './parts.tsx'
+import { Prices } from './Prices.tsx'
 
 export function SettingsScreen() {
   const status = useData<Status>('/api/status', 60)
@@ -19,6 +20,7 @@ export function SettingsScreen() {
           </section>
         )}
       </Loader>
+      <Prices />
     </>
   )
 }

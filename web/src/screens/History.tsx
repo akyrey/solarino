@@ -4,7 +4,7 @@ import { ChartCard } from '../charts/ChartCard.tsx'
 import { useData, type DaySummary, type Reading } from '../lib/api.ts'
 import { dailyBars, monthlyBars, type Bar } from '../lib/bars.ts'
 import { periodRange, shiftPeriod, today, type CalendarDate, type Period } from '../lib/dates.ts'
-import { energy, longDate, monthAndYear, power, shortDate } from '../lib/format.ts'
+import { energy, energyTick, longDate, monthAndYear, power, shortDate } from '../lib/format.ts'
 import { Loader, Tile } from './parts.tsx'
 import { PowerChart } from './PowerChart.tsx'
 
@@ -102,7 +102,7 @@ function EnergyBars({ bars, unit }: { bars: Bar[]; unit: string }) {
       columns={[{ label: unit }, { label: 'Energy', isNumber: true }, { label: 'Readings' }]}
       rows={bars.map((bar) => [bar.title, energy(bar.value), bar.isIncomplete ? 'Incomplete' : 'Complete'])}
     >
-      <BarChart label={title} bars={bars} format={energy} axisFormat={(value) => `${value / 1000}${value === 0 ? '' : ' kWh'}`} />
+      <BarChart label={title} bars={bars} format={energy} axisFormat={energyTick} />
     </ChartCard>
   )
 }
