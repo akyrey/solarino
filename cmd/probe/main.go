@@ -13,12 +13,12 @@ import (
 	"time"
 	_ "time/tzdata"
 
+	"fronius-dashboard/internal/config"
 	"fronius-dashboard/internal/fronius"
 )
 
 const (
-	addressVariable  = "INVERTER_URL"
-	inverterTimeZone = "Europe/Rome"
+	addressVariable = "INVERTER_URL"
 )
 
 func main() {
@@ -31,7 +31,7 @@ func main() {
 }
 
 func run(ctx context.Context, args []string, address string, out io.Writer) error {
-	zone, err := time.LoadLocation(inverterTimeZone)
+	zone, err := time.LoadLocation(config.TimeZone)
 	if err != nil {
 		return err
 	}

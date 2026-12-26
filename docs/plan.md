@@ -60,10 +60,11 @@ downloading the same day again is harmless.
 - `readings`: UTC timestamp (primary key), interval seconds, energy Wh, power W, DC voltage and current for inputs 1 and 2,
   AC voltage and current, temperature
 - `daily_peaks`: local date, maximum power, AC voltage and DC voltage
-- `inverter_events`: timestamp, kind (error or event), code, details
-- `tariffs`: valid-from date, price per kWh in integer micro-euros
-- `collection_days`: local date, status, last fetched. Drives gap filling
-- `alerts`: rule, opened, closed, notified
+- `inverter_events`: timestamp, kind (error or event), code, description, details
+- `status_changes`: one row each time the inverter answers differently
+- `tariffs` (phase 5): valid-from date, price per kWh in integer micro-euros
+- `collection_days`: local date, last attempt, complete or not. Drives gap filling
+- `alerts` (phase 6): rule, opened, closed, notified
 
 Timestamps are stored in UTC and grouped by Europe/Rome days. Totals come from `readings`, never from the inverter's counters.
 
@@ -80,7 +81,7 @@ The app checks them at startup and stops with a clear message if one is missing.
 
 ## Phases
 
-Progress: phase 1 completed on 2026-12-26.
+Progress: phases 1 and 2 completed on 2026-12-26. The overnight record needs the collector to run for a few nights.
 
 Each phase is written test-first, with at least 80% coverage, and ends with something usable.
 
@@ -92,7 +93,7 @@ Each phase is written test-first, with at least 80% coverage, and ends with some
 
 ### 2. Storage and collector
 - Migrations, repositories, scheduling, backfill from 2026-12-01, gap filling, daily backup (last 30 kept)
-- Save the time of the last archive request, so a restart also respects the 120 s pause
+- Wait 120 s after every start, so a restart also respects the archive pause
 - Record how the inverter answers overnight, before the "lost contact" rule is written
 - Tests: restart mid-backfill, 502 responses, both DST days, partial days
 - **Done when:** stored daily totals match the inverter's `DailySum`, and a deliberate outage is filled automatically

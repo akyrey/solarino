@@ -13,9 +13,11 @@ import (
 )
 
 const (
-	// Pauses required by the Solar API manual, section 2.6.
+	// ArchivePause is the pause the inverter needs between archive requests (manual, section 2.6).
+	// Client enforces it, but cannot know about requests made before it was created.
+	ArchivePause = 120 * time.Second
+	// The same section requires this pause between any two requests.
 	requestPause = 4 * time.Second
-	archivePause = 120 * time.Second
 
 	attemptTimeout   = 30 * time.Second
 	maxAttempts      = 3
@@ -55,7 +57,7 @@ func NewClient(baseURL string, transport http.RoundTripper) (*Client, error) {
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
 		requests: newGate(requestPause),
-		archive:  newGate(archivePause),
+		archive:  newGate(ArchivePause),
 	}, nil
 }
 
