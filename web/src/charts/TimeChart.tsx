@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { clock, dateAndTime } from '../lib/format.ts'
-import { linePath, nearestIndex, niceTicks, position } from './scale.ts'
+import { linePath, nearestIndex, niceTicks, position, segments } from './scale.ts'
 import { useWidth } from './useWidth.ts'
 
 export type Series = { name: string; color: string; values: (number | null)[] }
@@ -84,19 +84,21 @@ export function TimeChart({ label, times, start, end, series, format, axisFormat
             {clock(tick)}
           </text>
         ))}
-        {series.map((item) => {
-          const points = item.values.map((value, index) => (value === null ? null : { x: x(times[index]), y: y(value) }))
-          const present = points.filter((point) => point !== null)
-          const line = linePath(points)
-          return (
-            <g key={item.name}>
-              {isArea && points.every((point) => point !== null) && (
-                <path d={`${line}L${present[present.length - 1].x},${y(low)}L${present[0].x},${y(low)}Z`} fill={item.color} opacity={0.1} />
-              )}
-              <path d={line} fill="none" stroke={item.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-            </g>
-          )
-        })}
+        {series.map((item) => (
+          <g key={item.name}>
+            {segments(times, item.values, (time, value) => ({ x: x(time), y: y(value) })).map((points) => {
+              const [first, last] = [points[0], points[points.length - 1]]
+              if (points.length === 1) return <circle key={first.x} cx={first.x} cy={first.y} r={2} fill={item.color} />
+              const line = linePath(points)
+              return (
+                <g key={first.x}>
+                  {isArea && <path d={`${line}L${last.x},${y(low)}L${first.x},${y(low)}Z`} fill={item.color} opacity={0.1} />}
+                  <path d={line} fill="none" stroke={item.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                </g>
+              )
+            })}
+          </g>
+        ))}
         {current !== null && (
           <g>
             <line className="crosshair" x1={x(times[current])} x2={x(times[current])} y1={margin.top} y2={margin.top + plotHeight} />

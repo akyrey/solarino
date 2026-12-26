@@ -25,8 +25,9 @@ type Report struct {
 	IsMonthly      bool
 	IncompleteDays int
 	Earnings       Money
-	// PreviousYearWh is the energy of the same days one year earlier, or nil if that is not known.
-	PreviousYearWh *float64
+	// YearChange compares the finished days with the same days one year earlier, for example 0.1 for 10% more.
+	// It is nil if any of those earlier days was not fully recorded.
+	YearChange *float64
 }
 
 // Row is one day or one month.
@@ -50,8 +51,9 @@ func (m Money) plus(other Money) Money {
 }
 
 // Build creates the report for days, which must be in order. The tariffs must be oldest first.
-func Build(days []store.DayTotal, tariffs []store.Tariff, previousYearWh *float64, today time.Time) Report {
-	result := Report{PreviousYearWh: previousYearWh}
+// lastYear holds the days one year before the finished ones, or nothing if they were not collected.
+func Build(days, lastYear []store.DayTotal, tariffs []store.Tariff, today time.Time) Report {
+	result := Report{YearChange: yearChange(days, lastYear, today)}
 	if len(days) == 0 {
 		return result
 	}
@@ -79,6 +81,25 @@ func Build(days []store.DayTotal, tariffs []store.Tariff, previousYearWh *float6
 		result.Rows = byMonth(result.Days)
 	}
 	return result
+}
+
+func yearChange(days, lastYear []store.DayTotal, today time.Time) *float64 {
+	var now, before float64
+	for _, day := range days {
+		if day.Day.Before(today) {
+			now += day.EnergyWh
+		}
+	}
+	for _, day := range lastYear {
+		if !day.IsRecorded(today) {
+			return nil
+		}
+		before += day.EnergyWh
+	}
+	if before == 0 {
+		return nil
+	}
+	return new(now/before - 1)
 }
 
 func earned(day store.DayTotal, tariffs []store.Tariff) Money {

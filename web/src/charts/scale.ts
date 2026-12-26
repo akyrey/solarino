@@ -17,12 +17,28 @@ export function nearestIndex(values: readonly number[], target: number): number 
   return values.reduce((best, value, index) => (Math.abs(value - target) < Math.abs(values[best] - target) ? index : best), 0)
 }
 
-/** An SVG path through the points, broken wherever a value is missing. */
-export function linePath(points: readonly ({ x: number; y: number } | null)[]): string {
-  return points
-    .map((point, index) => {
-      if (!point) return ''
-      return `${index === 0 || !points[index - 1] ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`
-    })
-    .join('')
+type Point = { x: number; y: number }
+
+// Readings are five minutes apart. A longer pause means that some are missing.
+const maxGapMs = 12 * 60_000
+
+/** Splits a line wherever a value or a reading is missing, so that nothing is drawn across the gap. */
+export function segments(times: readonly number[], values: readonly (number | null)[], toPoint: (time: number, value: number) => Point): Point[][] {
+  const parts: Point[][] = []
+  let previous: number | null = null
+  for (const [index, value] of values.entries()) {
+    if (value === null) {
+      previous = null
+      continue
+    }
+    const point = toPoint(times[index], value)
+    if (previous === null || times[index] - previous > maxGapMs) parts.push([point])
+    else parts[parts.length - 1].push(point)
+    previous = times[index]
+  }
+  return parts
 }
+
+/** An SVG path through the points. */
+export const linePath = (points: readonly Point[]): string =>
+  points.map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join('')

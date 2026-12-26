@@ -184,6 +184,17 @@ func TestNoProductionInDaylight(t *testing.T) {
 	s.expect(t, "No production in daylight")
 }
 
+func TestSingleFailedRequestsDoNotDelayAnAlert(t *testing.T) {
+	t.Parallel()
+	s := newScene(t, noon)
+	for range 3 {
+		s.pass(t, 25*time.Minute, dusk)
+		s.pass(t, time.Minute, unreachable)
+	}
+
+	s.expect(t, "No production in daylight")
+}
+
 func TestRestartDoesNotRepeatAnAlert(t *testing.T) {
 	t.Parallel()
 	s := newScene(t, noon)
@@ -230,22 +241,28 @@ func TestHeat(t *testing.T) {
 	reading := func(temperatures ...float64) []fronius.Reading {
 		var readings []fronius.Reading
 		for _, temperature := range temperatures {
-			readings = append(readings, fronius.Reading{TemperatureC: &temperature})
+			readings = append(readings, fronius.Reading{Time: noon, TemperatureC: &temperature})
 		}
 		return readings
 	}
 	for name, c := range map[string]struct {
 		readings []fronius.Reading
+		isOpen   bool
+		solvedAt time.Time
 		want     verdict
 	}{
-		"none":        {nil, unknown},
-		"asleep":      {reading(0, 0), unknown},
-		"normal":      {reading(82, 39), good},
-		"hot":         {reading(60, 81, 0), bad},
-		"still warm":  {reading(78), unknown},
-		"not present": {[]fronius.Reading{{}}, unknown},
+		"none":             {want: unknown},
+		"asleep":           {readings: reading(0, 0), want: unknown},
+		"normal":           {readings: reading(41, 39), want: good},
+		"hot":              {readings: reading(60, 81, 0), want: bad},
+		"hot for a moment": {readings: reading(85, 60), want: bad},
+		"already reported": {readings: reading(85, 60), solvedAt: noon.Add(time.Minute), want: good},
+		"cooled down":      {readings: reading(85, 60), isOpen: true, want: good},
+		"still hot":        {readings: reading(85), isOpen: true, want: bad},
+		"still warm":       {readings: reading(85, 78), isOpen: true, want: unknown},
+		"not present":      {readings: []fronius.Reading{{}}, want: unknown},
 	} {
-		if got := checkHeat(c.readings).verdict; got != c.want {
+		if got := checkHeat(c.readings, c.isOpen, c.solvedAt).verdict; got != c.want {
 			t.Errorf("%s: got %d, want %d", name, got, c.want)
 		}
 	}
@@ -302,6 +319,13 @@ func TestLastingImbalanceDoesNotBecomeUsual(t *testing.T) {
 	s.saveDays(t, 0.6, 0.6, 0.6)
 	s.pass(t, time.Minute, producing)
 
+	s.expect(t, "Panel inputs out of balance", "Solved: Panel inputs out of balance")
+
+	for range 20 { // The repaired state is normal, not a new problem.
+		s.now = s.now.AddDate(0, 0, 1)
+		s.saveDays(t, 0.6)
+		s.pass(t, time.Minute, producing)
+	}
 	s.expect(t, "Panel inputs out of balance", "Solved: Panel inputs out of balance")
 }
 

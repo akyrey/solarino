@@ -17,7 +17,7 @@ beforeEach(() => {
     '/api/live': live, '/api/readings': [], '/api/summary': [], '/api/events': { alerts: [], inverter: [], contact: [] },
     '/api/tariffs': [{ validFrom: '2026-12-01', pricePerKwh: 0.25 }],
     '/api/reports': { days: 0, rows: [] },
-    '/api/status': { startDate: '2026-12-01', lastDownload: null, missingDays: 2, sendsAlerts: false },
+    '/api/status': { startDate: '2026-12-01', newestReading: null, missingDays: 2, sendsAlerts: false },
   }
   vi.stubGlobal('fetch', vi.fn(async (path: string) => {
     const data = answers[path.split('?')[0]]
@@ -54,6 +54,37 @@ test('tells asleep from unreachable', async () => {
   render(<App />)
   expect(await screen.findByText('Inverter not reachable')).toBeInTheDocument()
   expect(screen.getByText(/^Last reading 26\/12\/2026/)).toBeInTheDocument()
+})
+
+test('today never exceeds this month and this year', async () => {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format()
+  answers['/api/live'] = { ...live, dayEnergyWh: 4000 }
+  answers['/api/summary'] = [{ day, energyWh: 3200, peakPowerW: null, momentaryPeakW: null, maxTemperatureC: null, recorded: true }]
+  render(<App />)
+
+  expect(await screen.findAllByText('4.00 kWh')).toHaveLength(3)
+})
+
+test('a chart that starts empty is measured once data arrives', async () => {
+  const observe = vi.fn()
+  vi.stubGlobal('ResizeObserver', class { observe = observe; disconnect = vi.fn() })
+  render(<App />)
+  expect(await screen.findByText('No readings for this day yet.')).toBeInTheDocument()
+
+  const time = new Date().toISOString()
+  answers['/api/readings'] = [{ time, powerW: 900 }]
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+
+  await waitFor(() => expect(observe).toHaveBeenCalled())
+})
+
+test('keeps the chosen report period', async () => {
+  await open('reports')
+  fireEvent.change(await screen.findByLabelText('Period'), { target: { value: 'This year' } })
+  expect(screen.getByLabelText('Period')).toHaveValue('This year')
+
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-12-24' } })
+  expect(screen.getByLabelText('Period')).toHaveDisplayValue('Custom')
 })
 
 test('names the code of a fault', async () => {
@@ -99,7 +130,7 @@ test('lists open and solved alerts', async () => {
 test('a report shows earnings, last year and missing prices', async () => {
   answers['/api/reports'] = {
     days: 2, energyWh: 11_000, peakPowerW: 2000, euros: 4.2, unpricedDays: 1, incompleteDays: 0, best: null, worst: null,
-    previousYearWh: 10_000, isMonthly: false,
+    yearChange: 0.1, isMonthly: false,
     rows: [
       { start: '2026-11-30', energyWh: 1000, peakPowerW: null, euros: 0, unpricedDays: 1, incompleteDays: 0 },
       { start: '2026-12-01', energyWh: 10_000, peakPowerW: 2000, euros: 4.2, unpricedDays: 0, incompleteDays: 0 },

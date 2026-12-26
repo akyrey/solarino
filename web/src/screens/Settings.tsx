@@ -14,7 +14,7 @@ export function SettingsScreen() {
             <h2>Data collection</h2>
             <dl className="tiles">
               <Tile label="Collecting since" value={shortDate(data.startDate)} />
-              <Tile label="Last download" value={dateAndTime(data.lastDownload)} />
+              <Tile label="Newest stored reading" value={dateAndTime(data.newestReading)} />
               <Tile label="Days still to download" value={String(data.missingDays)} note={data.missingDays > 0 ? 'About 2 minutes each' : undefined} />
               <Tile
                 label="Phone notifications"

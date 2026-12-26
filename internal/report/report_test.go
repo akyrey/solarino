@@ -35,7 +35,7 @@ func TestEarningsUseThePriceOfEachDay(t *testing.T) {
 	}
 	tariffs := []store.Tariff{{ValidFrom: at(2026, 12, 1), MicroEuros: 250_000}, {ValidFrom: at(2027, 1, 15), MicroEuros: 390_000}}
 
-	got := Build(days, tariffs, nil, at(2027, 2, 1))
+	got := Build(days, nil, tariffs, at(2027, 2, 1))
 
 	// By hand: 10 × 0.25 + 10 × 0.39 + 5 × 0.39 = 8.35
 	if !close(got.Earnings.Euros, 8.35) || got.Earnings.UnpricedDays != 0 {
@@ -52,7 +52,7 @@ func TestEarningsUseThePriceOfEachDay(t *testing.T) {
 func TestDaysBeforeTheFirstPriceAreCounted(t *testing.T) {
 	days := []store.DayTotal{full(at(2026, 11, 29), 0, 0), full(at(2026, 11, 30), 1000, 1), full(at(2026, 12, 1), 1000, 1)}
 
-	got := Build(days, []store.Tariff{{ValidFrom: at(2026, 12, 1), MicroEuros: 250_000}}, nil, at(2027, 1, 1))
+	got := Build(days, nil, []store.Tariff{{ValidFrom: at(2026, 12, 1), MicroEuros: 250_000}}, at(2027, 1, 1))
 
 	if !close(got.Earnings.Euros, 0.25) || got.Earnings.UnpricedDays != 1 {
 		t.Errorf("earnings = %+v, want 0.25 and one day without a price", got.Earnings)
@@ -76,8 +76,7 @@ func longPeriod() Report {
 		days = append(days, full(day, 1000, float64(day.Day())))
 	}
 	days[0].RecordedSeconds = 0
-	previous := 80_000.0
-	return Build(days, []store.Tariff{{ValidFrom: at(2027, 1, 1), MicroEuros: 500_000}}, &previous, at(2027, 5, 1))
+	return Build(days, nil, []store.Tariff{{ValidFrom: at(2027, 1, 1), MicroEuros: 500_000}}, at(2027, 5, 1))
 }
 
 func TestLongPeriodsAreListedByMonth(t *testing.T) {
@@ -114,7 +113,7 @@ func TestCSV(t *testing.T) {
 	}
 	var out strings.Builder
 
-	err := WriteCSV(&out, Build(days, []store.Tariff{{ValidFrom: at(2026, 12, 1), MicroEuros: 250_000}}, nil, at(2027, 1, 1)))
+	err := WriteCSV(&out, Build(days, nil, []store.Tariff{{ValidFrom: at(2026, 12, 1), MicroEuros: 250_000}}, at(2027, 1, 1)))
 
 	want := "Date,Energy (kWh),Highest 5-minute power (W),Estimated earnings (EUR),Readings\n" +
 		"2026-11-30,1.000,,,complete\n2026-12-01,0.784,263,0.1960,incomplete\n"
@@ -130,5 +129,21 @@ func TestPDF(t *testing.T) {
 
 	if err != nil || !bytes.HasPrefix(out.Bytes(), []byte("%PDF-")) {
 		t.Errorf("error %v, starts with %q", err, out.Bytes()[:min(8, out.Len())])
+	}
+}
+
+func TestYearChange(t *testing.T) {
+	today := at(2028, 1, 3)
+	days := []store.DayTotal{full(at(2028, 1, 1), 3000, 1), full(at(2028, 1, 2), 3000, 1), {Day: today, EnergyWh: 100}}
+	complete := []store.DayTotal{full(at(2027, 1, 1), 4000, 1), full(at(2027, 1, 2), 1000, 1)}
+	broken := []store.DayTotal{complete[0], {Day: at(2027, 1, 2), EnergyWh: 10}}
+
+	if got := Build(days, complete, nil, today).YearChange; got == nil || !close(*got, 0.2) {
+		t.Errorf("got %v, want 20%% more without counting today", got)
+	}
+	for name, lastYear := range map[string][]store.DayTotal{"missing readings": broken, "not collected": nil} {
+		if got := Build(days, lastYear, nil, today).YearChange; got != nil {
+			t.Errorf("%s: got %v, want no comparison", name, *got)
+		}
 	}
 }

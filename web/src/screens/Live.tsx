@@ -36,6 +36,8 @@ function Now({ live, days, date }: { live: Live; days: DaySummary[] | null; date
   const stored = days?.find((day) => day.day === date)?.energyWh ?? null
   // The inverter's own counter is newer than the archive, but may still show yesterday before sunrise.
   const todayEnergy = isProducing ? Math.max(live.dayEnergyWh ?? 0, stored ?? 0) : stored
+  // Keeps the longer periods in step with today.
+  const ahead = (todayEnergy ?? 0) - (stored ?? 0)
   return (
     <section className="card" aria-label="Current state">
       <p className={`condition ${tone}`}>
@@ -48,8 +50,8 @@ function Now({ live, days, date }: { live: Live; days: DaySummary[] | null; date
       </p>
       <dl className="tiles">
         <Tile label="Today" value={energy(todayEnergy)} />
-        <Tile label="This month" value={energy(days && sum(days.filter((day) => day.day.startsWith(date.slice(0, 7)))))} />
-        <Tile label="This year" value={energy(days && sum(days))} />
+        <Tile label="This month" value={energy(days && sum(days.filter((day) => day.day.startsWith(date.slice(0, 7)))) + ahead)} />
+        <Tile label="This year" value={energy(days && sum(days) + ahead)} />
         <Tile label="Inverter lifetime" value={energy(live.totalEnergyWh)} note="Since its first use" />
       </dl>
     </section>

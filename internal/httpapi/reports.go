@@ -42,7 +42,7 @@ type reportData struct {
 	IncompleteDays int         `json:"incompleteDays"`
 	Best           *dayEnergy  `json:"best"`
 	Worst          *dayEnergy  `json:"worst"`
-	PreviousYearWh *float64    `json:"previousYearWh"`
+	YearChange     *float64    `json:"yearChange"`
 	IsMonthly      bool        `json:"isMonthly"`
 	Rows           []reportRow `json:"rows"`
 }
@@ -55,7 +55,7 @@ func (s *Server) report(r *http.Request) (any, error) {
 	data := reportData{
 		Days: len(built.Days), EnergyWh: built.EnergyWh, PeakPowerW: built.PeakPowerW,
 		Euros: built.Earnings.Euros, UnpricedDays: built.Earnings.UnpricedDays, IncompleteDays: built.IncompleteDays,
-		Best: energyOf(built.Best), Worst: energyOf(built.Worst), PreviousYearWh: built.PreviousYearWh,
+		Best: energyOf(built.Best), Worst: energyOf(built.Worst), YearChange: built.YearChange,
 		IsMonthly: built.IsMonthly, Rows: make([]reportRow, 0, len(built.Rows)),
 	}
 	for _, row := range built.Rows {
@@ -89,18 +89,18 @@ func (s *Server) buildReport(r *http.Request) (report.Report, error) {
 		return report.Report{}, err
 	}
 
-	var previousYearWh *float64
-	if firstBefore := first.AddDate(-1, 0, 0); len(days) > 0 && !firstBefore.Before(s.StartDate) {
-		previous, err := s.Store.DayTotals(r.Context(), firstBefore, last.AddDate(-1, 0, 0))
+	var lastYear []store.DayTotal
+	lastFinished := last
+	if !last.Before(s.today()) {
+		lastFinished = s.today().AddDate(0, 0, -1)
+	}
+	if firstBefore := first.AddDate(-1, 0, 0); !firstBefore.Before(s.StartDate) {
+		lastYear, err = s.Store.DayTotals(r.Context(), firstBefore, lastFinished.AddDate(-1, 0, 0))
 		if err != nil {
 			return report.Report{}, err
 		}
-		previousYearWh = new(0.0)
-		for _, day := range previous {
-			*previousYearWh += day.EnergyWh
-		}
 	}
-	return report.Build(days, tariffs, previousYearWh, s.today()), nil
+	return report.Build(days, lastYear, tariffs, s.today()), nil
 }
 
 func (s *Server) reportCSV(w http.ResponseWriter, r *http.Request) {

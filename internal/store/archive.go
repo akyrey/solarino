@@ -106,6 +106,18 @@ func (s *Store) Days(ctx context.Context) (map[string]DayState, error) {
 	return days, rows.Err()
 }
 
+// NewestReading returns the time of the newest stored reading, or nil if there is none.
+func (s *Store) NewestReading(ctx context.Context) (*time.Time, error) {
+	var seconds sql.NullInt64
+	if err := s.db.QueryRowContext(ctx, "SELECT max(time) FROM readings").Scan(&seconds); err != nil {
+		return nil, fmt.Errorf("read newest reading: %w", err)
+	}
+	if !seconds.Valid {
+		return nil, nil
+	}
+	return new(time.Unix(seconds.Int64, 0).UTC()), nil
+}
+
 // Readings returns the readings from start up to, but not including, end, in time order.
 func (s *Store) Readings(ctx context.Context, start, end time.Time) ([]fronius.Reading, error) {
 	rows, err := s.db.QueryContext(ctx, `

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"fronius-dashboard/internal/collector"
@@ -15,6 +16,8 @@ import (
 const (
 	checkInterval = time.Minute
 	heatWindow    = 2 * time.Hour
+	// A verdict survives this long without confirmation, so one failed request does not restart the waiting time.
+	maxUnconfirmed = 5 * time.Minute
 )
 
 // Notifier delivers a message to the user.
@@ -39,7 +42,8 @@ type Watcher struct {
 
 type period struct {
 	verdict verdict
-	start   time.Time
+	// start and confirmed are when the verdict was first and last reached.
+	start, confirmed time.Time
 }
 
 // Run checks every minute until ctx is cancelled.
@@ -62,11 +66,15 @@ func (w *Watcher) Run(ctx context.Context) {
 }
 
 func (w *Watcher) check(ctx context.Context, now time.Time) error {
-	open, err := w.openAlerts(ctx)
+	history, err := w.Store.Alerts(ctx, time.Unix(0, 0), now.Add(time.Second))
 	if err != nil {
 		return err
 	}
-	findings, err := w.findings(ctx, now, open)
+	latest := map[string]store.Alert{}
+	for _, a := range slices.Backward(history) { // History is newest first, so the newest remains.
+		latest[a.Rule] = a
+	}
+	findings, err := w.findings(ctx, now, latest[heatRule.name], history)
 	if err != nil {
 		return err
 	}
@@ -74,7 +82,8 @@ func (w *Watcher) check(ctx context.Context, now time.Time) error {
 	for _, r := range rules {
 		found := findings[r.name]
 		lasted := w.track(r.name, found.verdict, now)
-		alert, isOpen := open[r.name]
+		alert, exists := latest[r.name]
+		isOpen := exists && alert.ClosedAt == nil
 		switch {
 		case found.verdict == bad && !isOpen && lasted >= r.badFor:
 			w.Log.Warn("alert opened", "rule", r.name)
@@ -87,54 +96,58 @@ func (w *Watcher) check(ctx context.Context, now time.Time) error {
 	return errors.Join(problems...)
 }
 
-func (w *Watcher) openAlerts(ctx context.Context) (map[string]store.Alert, error) {
-	alerts, err := w.Store.OpenAlerts(ctx)
-	if err != nil {
-		return nil, err
-	}
-	open := make(map[string]store.Alert, len(alerts))
-	for _, a := range alerts {
-		open[a.Rule] = a
-	}
-	return open, nil
-}
-
-func (w *Watcher) findings(ctx context.Context, now time.Time, open map[string]store.Alert) (map[string]finding, error) {
+func (w *Watcher) findings(ctx context.Context, now time.Time, heat store.Alert, history []store.Alert) (map[string]finding, error) {
 	readings, err := w.Store.Readings(ctx, now.Add(-heatWindow), now)
 	if err != nil {
 		return nil, err
 	}
-	balance, err := w.balance(ctx, now, open)
+	balance, err := w.balance(ctx, now, history)
 	if err != nil {
 		return nil, err
 	}
+	var heatSolvedAt time.Time
+	if heat.ClosedAt != nil {
+		heatSolvedAt = *heat.ClosedAt
+	}
+	isHeatOpen := heat.ID != 0 && heat.ClosedAt == nil
 	snapshot, elevation := w.Latest(), sunElevation(now, w.Place)
 	return map[string]finding{
 		faultRule.name:      checkFault(snapshot),
 		contactRule.name:    checkContact(snapshot, elevation),
 		productionRule.name: checkProduction(snapshot, elevation),
-		heatRule.name:       checkHeat(readings),
+		heatRule.name:       checkHeat(readings, isHeatOpen, heatSolvedAt),
 		balanceRule.name:    balance,
 	}, nil
 }
 
-// balance compares the last finished days with the days before them. While an alert is open, it keeps
-// comparing with the days before the alert. Otherwise the problem would slowly become the usual state.
-func (w *Watcher) balance(ctx context.Context, now time.Time, open map[string]store.Alert) (finding, error) {
-	yesterday := w.midnight(now).AddDate(0, 0, -1)
-	reference := yesterday
-	if alert, isOpen := open[balanceRule.name]; isOpen {
-		reference = w.midnight(alert.OpenedAt).AddDate(0, 0, -1)
-	}
-	recent, err := w.totals(ctx, yesterday.AddDate(0, 0, 1-recentDays), yesterday)
+// balance compares the last finished days with the usual ones before them. Days with a balance alert are
+// not usual. Otherwise a lasting problem would become normal, and its repair would look like a new problem.
+func (w *Watcher) balance(ctx context.Context, now time.Time, history []store.Alert) (finding, error) {
+	today := w.midnight(now)
+	recent, err := w.totals(ctx, today.AddDate(0, 0, -recentDays), today.AddDate(0, 0, -1))
 	if err != nil {
 		return finding{}, err
 	}
-	usual, err := w.totals(ctx, reference.AddDate(0, 0, 1-balanceWindowDays), reference.AddDate(0, 0, -recentDays))
-	if err != nil {
-		return finding{}, err
+	var usual []store.DayTotal
+	for day := today.AddDate(0, 0, -recentDays-1); len(usual) < usualDays && !day.Before(w.StartDate); day = day.AddDate(0, 0, -1) {
+		if w.wasUnbalanced(day, history) {
+			continue
+		}
+		total, err := w.totals(ctx, day, day)
+		if err != nil {
+			return finding{}, err
+		}
+		usual = append(usual, total...)
 	}
 	return checkBalance(usual, recent), nil
+}
+
+// wasUnbalanced tells whether a balance alert covers the day, including the days that led to it.
+func (w *Watcher) wasUnbalanced(day time.Time, history []store.Alert) bool {
+	return slices.ContainsFunc(history, func(a store.Alert) bool {
+		return a.Rule == balanceRule.name && !day.Before(w.midnight(a.OpenedAt).AddDate(0, 0, -recentDays)) &&
+			(a.ClosedAt == nil || day.Before(*a.ClosedAt))
+	})
 }
 
 func (w *Watcher) totals(ctx context.Context, first, last time.Time) ([]store.DayTotal, error) {
@@ -149,16 +162,21 @@ func (w *Watcher) midnight(at time.Time) time.Time {
 	return time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, local.Location())
 }
 
-// track returns how long the rule has had this verdict without interruption.
+// track returns how long the rule has had this verdict. Short unknown moments in between do not count.
 func (w *Watcher) track(name string, v verdict, now time.Time) time.Duration {
-	if current, ok := w.since[name]; ok && current.verdict == v {
-		return now.Sub(current.start)
+	if v == unknown {
+		return 0
 	}
 	if w.since == nil {
 		w.since = map[string]period{}
 	}
-	w.since[name] = period{v, now}
-	return 0
+	current, ok := w.since[name]
+	if !ok || current.verdict != v || now.Sub(current.confirmed) > maxUnconfirmed {
+		current = period{verdict: v, start: now}
+	}
+	current.confirmed = now
+	w.since[name] = current
+	return now.Sub(current.start)
 }
 
 // deliver sends what was not sent yet, in order. After a failure, the rest waits for the next check.

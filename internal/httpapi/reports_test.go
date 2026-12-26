@@ -39,11 +39,11 @@ func TestReportComparesWithLastYear(t *testing.T) {
 	now := read[reportData](t, get(t, s, "/api/reports?from=2026-06-01&to=2026-06-01"))
 	before := read[reportData](t, get(t, s, "/api/reports?from=2025-06-01&to=2025-06-01"))
 
-	if now.EnergyWh != 10_000 || now.Euros != 5 || now.PreviousYearWh == nil || *now.PreviousYearWh != 8000 {
+	if now.EnergyWh != 10_000 || now.Euros != 5 || now.YearChange == nil || *now.YearChange != 0.25 {
 		t.Errorf("this year = %+v", now)
 	}
-	if before.PreviousYearWh != nil {
-		t.Errorf("the first year is compared with %v, but nothing was collected before", *before.PreviousYearWh)
+	if before.YearChange != nil {
+		t.Errorf("the first year is compared with %v, but nothing was collected before", *before.YearChange)
 	}
 }
 

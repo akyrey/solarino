@@ -159,14 +159,15 @@ func TestEventsListAlerts(t *testing.T) {
 func TestStatusCountsMissingDays(t *testing.T) {
 	s := newServer(t)
 	s.StartDate = s.today().AddDate(0, 0, -3)
-	save(t, s, s.StartDate, fronius.ArchiveDay{}, store.DayState{AttemptedAt: time.Now(), Complete: true})
+	save(t, s, s.StartDate, fronius.ArchiveDay{Readings: []fronius.Reading{{Time: s.StartDate}}},
+		store.DayState{AttemptedAt: time.Now(), Complete: true})
 
 	got := read[struct {
-		MissingDays  int
-		LastDownload *time.Time
+		MissingDays   int
+		NewestReading *time.Time
 	}](t, get(t, s, "/api/status"))
 
-	if got.MissingDays != 2 || got.LastDownload == nil {
+	if got.MissingDays != 2 || got.NewestReading == nil || !got.NewestReading.Equal(s.StartDate) {
 		t.Errorf("got %+v, want 2 missing days", got)
 	}
 }

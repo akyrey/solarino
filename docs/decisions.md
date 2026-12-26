@@ -56,7 +56,7 @@ Decisions made during implementation without asking, newest phase last. Each can
 27. **A price applies to all production.** Change it in the settings.
 28. **Up to 62 days are listed by day, longer periods by month.** The CSV file always has one line per day.
 29. **The CSV file uses commas, decimal points and ISO dates.** Excel with Italian settings needs *Data > From Text/CSV* to open it.
-30. **Last year is compared only if the whole period was collected then.** So the first comparison appears in December 2027.
+30. **Last year is compared only if every one of those days was fully recorded.** Today is left out on both sides. So the first comparison appears in December 2027.
 31. **Best and weakest day** leave out today and days with missing readings.
 32. **PDF library `codeberg.org/go-pdf/fpdf`** (MIT). Its GitHub copy is archived, but releases continue on Codeberg.
 
@@ -69,6 +69,6 @@ Decisions made during implementation without asking, newest phase last. Each can
 35. **Daylight is calculated from the date and location,** without a weather service. Without a location, the middle of Italy is
     used, which is accurate enough for these rules. Snow or very dark weather may still cause a "no production" alert.
 36. **The two DC inputs are compared with their own past,** not with each other, because they may have different numbers of
-    panels. While such an alert is open, the comparison period does not move, so a lasting problem does not become normal.
+    panels. Days covered by an earlier alert of this kind are not used, so a lasting problem does not become normal.
 37. **Notifications are optional.** Without Home Assistant, alerts are only listed. Turning it on later does not send old ones.
 38. **`test-alert` command added,** so the connection to the phone can be checked without waiting for a fault.

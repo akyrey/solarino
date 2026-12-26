@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+
 /** Calendar dates are plain "YYYY-MM-DD" text, so the viewer's own time zone never shifts them. */
 export type CalendarDate = string
 
@@ -7,6 +9,14 @@ const isoFormat = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', 
 
 export const dateOf = (moment: Date): CalendarDate => isoFormat.format(moment)
 export const today = (): CalendarDate => dateOf(new Date())
+
+const subscribeToReturn = (notify: () => void) => {
+  document.addEventListener('visibilitychange', notify)
+  return () => document.removeEventListener('visibilitychange', notify)
+}
+
+/** Today's date, also after the page was left open overnight. */
+export const useToday = (): CalendarDate => useSyncExternalStore(subscribeToReturn, today)
 
 const toUtc = (date: CalendarDate) => new Date(`${date}T00:00:00Z`)
 const fromUtc = (moment: Date): CalendarDate => moment.toISOString().slice(0, 10)

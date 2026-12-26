@@ -50,12 +50,11 @@ const (
 	hotFrom     = 80.0
 	cooledBelow = 75.0
 
-	recentDays        = 3
-	usualDays         = 14
-	minUsualDays      = 10
-	minDayEnergyWh    = 1000
-	shareTolerance    = 0.08
-	balanceWindowDays = recentDays + usualDays
+	recentDays     = 3
+	usualDays      = 14
+	minUsualDays   = 10
+	minDayEnergyWh = 1000
+	shareTolerance = 0.08
 )
 
 func checkFault(s collector.Snapshot) finding {
@@ -98,7 +97,18 @@ func checkProduction(s collector.Snapshot, elevation float64) finding {
 	return finding{}
 }
 
-func checkHeat(readings []fronius.Reading) finding {
+// checkHeat opens an alert for any hot reading since the last one, because readings arrive in groups.
+// While an alert is open, only the newest reading matters.
+func checkHeat(readings []fronius.Reading, isOpen bool, solvedAt time.Time) finding {
+	highest := 0.0
+	for _, reading := range readings {
+		if reading.TemperatureC != nil && reading.Time.After(solvedAt) {
+			highest = max(highest, *reading.TemperatureC)
+		}
+	}
+	if !isOpen && highest >= hotFrom {
+		return finding{bad, fmt.Sprintf("The inverter reached %.0f °C. Check that air can flow around it.", highest)}
+	}
 	for _, reading := range slices.Backward(readings) {
 		// The inverter records zero while it is asleep.
 		if reading.TemperatureC == nil || *reading.TemperatureC == 0 {
@@ -106,7 +116,7 @@ func checkHeat(readings []fronius.Reading) finding {
 		}
 		switch temperature := *reading.TemperatureC; {
 		case temperature >= hotFrom:
-			return finding{bad, fmt.Sprintf("The inverter is at %.0f °C. Check that air can flow around it.", temperature)}
+			return finding{verdict: bad}
 		case temperature < cooledBelow:
 			return finding{verdict: good}
 		}

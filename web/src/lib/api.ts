@@ -46,7 +46,7 @@ export type Events = {
   contact: { time: string; state: 'online' | 'device_error' | 'unreachable' }[]
 }
 
-export type Status = { startDate: string; lastDownload: string | null; missingDays: number; sendsAlerts: boolean }
+export type Status = { startDate: string; newestReading: string | null; missingDays: number; sendsAlerts: boolean }
 
 export type Tariff = { validFrom: string; pricePerKwh: number }
 
@@ -61,7 +61,7 @@ export type Report = {
   incompleteDays: number
   best: DayEnergy | null
   worst: DayEnergy | null
-  previousYearWh: number | null
+  yearChange: number | null
   isMonthly: boolean
   rows: { start: string; energyWh: number; peakPowerW: number | null; euros: number; unpricedDays: number; incompleteDays: number }[]
 }

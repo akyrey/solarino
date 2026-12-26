@@ -178,17 +178,16 @@ func (s *Server) status(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	data := struct {
-		StartDate    string     `json:"startDate"`
-		LastDownload *time.Time `json:"lastDownload"`
-		MissingDays  int        `json:"missingDays"`
-		SendsAlerts  bool       `json:"sendsAlerts"`
-	}{StartDate: s.StartDate.Format(time.DateOnly), SendsAlerts: s.SendsAlerts}
-	for _, state := range days {
-		if data.LastDownload == nil || state.AttemptedAt.After(*data.LastDownload) {
-			data.LastDownload = &state.AttemptedAt
-		}
+	newest, err := s.Store.NewestReading(r.Context())
+	if err != nil {
+		return nil, err
 	}
+	data := struct {
+		StartDate     string     `json:"startDate"`
+		NewestReading *time.Time `json:"newestReading"`
+		MissingDays   int        `json:"missingDays"`
+		SendsAlerts   bool       `json:"sendsAlerts"`
+	}{StartDate: s.StartDate.Format(time.DateOnly), NewestReading: newest, SendsAlerts: s.SendsAlerts}
 	for day := s.StartDate; day.Before(s.today()); day = store.NextMidnight(day) {
 		if !days[day.Format(time.DateOnly)].Complete {
 			data.MissingDays++

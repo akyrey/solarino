@@ -2,25 +2,29 @@ import { useState } from 'react'
 import { BarChart } from '../charts/BarChart.tsx'
 import { ChartCard } from '../charts/ChartCard.tsx'
 import { useData, type Report } from '../lib/api.ts'
-import { addDays, addMonths, periodRange, today } from '../lib/dates.ts'
+import { addDays, addMonths, periodRange, useToday, type CalendarDate } from '../lib/dates.ts'
 import { energy, energyTick, euros, monthAndYear, power, shortDate, shortMonth } from '../lib/format.ts'
 import { Loader, Tile } from './parts.tsx'
 
+type Range = { from: CalendarDate; to: CalendarDate }
+
 const presets = {
-  'This month': () => ({ from: addMonths(today(), 0), to: today() }),
-  'Last month': () => periodRange('month', addMonths(today(), -1)),
-  'This year': () => ({ from: periodRange('year', today()).from, to: today() }),
-  'Last year': () => periodRange('year', addDays(periodRange('year', today()).from, -1)),
+  'This month': (today: CalendarDate): Range => ({ from: addMonths(today, 0), to: today }),
+  'Last month': (today: CalendarDate): Range => periodRange('month', addMonths(today, -1)),
+  'This year': (today: CalendarDate): Range => ({ from: periodRange('year', today).from, to: today }),
+  'Last year': (today: CalendarDate): Range => periodRange('year', addDays(periodRange('year', today).from, -1)),
 }
 type Preset = keyof typeof presets
 const presetNames = Object.keys(presets) as Preset[]
 
 export function ReportsScreen() {
-  const [range, setRange] = useState(presets['This month'])
+  const today = useToday()
+  const [choice, setChoice] = useState<Preset | Range>('This month')
+  const isPreset = typeof choice === 'string'
+  const range = isPreset ? presets[choice](today) : choice
   const query = `from=${range.from}&to=${range.to}`
-  const matching = presetNames.find((name) => presets[name]().from === range.from && presets[name]().to === range.to)
   const change = (field: 'from' | 'to') => (event: { target: { value: string } }) =>
-    event.target.value && setRange({ ...range, [field]: event.target.value })
+    event.target.value && setChoice({ ...range, [field]: event.target.value })
 
   return (
     <>
@@ -28,8 +32,8 @@ export function ReportsScreen() {
       <div className="controls">
         <label>
           Period
-          <select value={matching ?? ''} onChange={(event) => setRange(presets[event.target.value as Preset]())}>
-            {!matching && <option value="">Custom</option>}
+          <select value={isPreset ? choice : ''} onChange={(event) => setChoice(event.target.value as Preset)}>
+            {!isPreset && <option value="">Custom</option>}
             {presetNames.map((name) => (
               <option key={name}>{name}</option>
             ))}
@@ -37,7 +41,7 @@ export function ReportsScreen() {
         </label>
         <label>
           From
-          <input type="date" value={range.from} max={today()} onChange={change('from')} />
+          <input type="date" value={range.from} max={today} onChange={change('from')} />
         </label>
         <label>
           To
@@ -108,8 +112,8 @@ function Summary({ report, query }: { report: Report; query: string }) {
   )
 }
 
-function comparison({ energyWh, previousYearWh }: Report): string | undefined {
-  if (!previousYearWh) return undefined
-  const change = Math.round((energyWh / previousYearWh - 1) * 100)
-  return `${change < 0 ? '−' : '+'}${Math.abs(change)}% against the same days last year`
+function comparison({ yearChange }: Report): string | undefined {
+  if (yearChange === null) return undefined
+  const percent = Math.round(yearChange * 100)
+  return `${percent < 0 ? '−' : '+'}${Math.abs(percent)}% against the same days last year`
 }

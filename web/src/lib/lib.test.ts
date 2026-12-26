@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { linePath, nearestIndex, niceTicks } from '../charts/scale.ts'
+import { linePath, nearestIndex, niceTicks, segments } from '../charts/scale.ts'
 import { dailyBars, monthlyBars } from './bars.ts'
 import { addDays, addMonths, dateOf, periodRange, shiftPeriod, startOfDay } from './dates.ts'
 import { clock, dateAndTime, energy, euros, pricePerKwh, power, shortDate, withUnit } from './format.ts'
@@ -71,7 +71,9 @@ describe('chart scale', () => {
   })
 
   test('breaks the line where values are missing', () => {
-    expect(linePath([{ x: 0, y: 1 }, null, { x: 2, y: 3 }, { x: 4, y: 5 }])).toBe('M0.0,1.0M2.0,3.0L4.0,5.0')
+    const minutes = [0, 5, 10, 15, 60, 65].map((minute) => minute * 60_000)
+    const parts = segments(minutes, [1, null, 3, 4, 5, 6], (time, value) => ({ x: time / 60_000, y: value }))
+    expect(parts.map(linePath)).toEqual(['M0.0,1.0', 'M10.0,3.0L15.0,4.0', 'M60.0,5.0L65.0,6.0'])
   })
 })
 

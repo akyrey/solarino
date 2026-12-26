@@ -74,9 +74,8 @@ func (d document) summary(r Report) {
 			[2]string{"Best day", kilowattHours(r.Best.EnergyWh) + " on " + r.Best.Day.Format(dayFormat)},
 			[2]string{"Weakest day", kilowattHours(r.Worst.EnergyWh) + " on " + r.Worst.Day.Format(dayFormat)})
 	}
-	if r.PreviousYearWh != nil && *r.PreviousYearWh > 0 {
-		change := (r.EnergyWh / *r.PreviousYearWh - 1) * 100
-		items = append(items, [2]string{"Same days last year", fmt.Sprintf("%s (%+.0f%%)", kilowattHours(*r.PreviousYearWh), change)})
+	if r.YearChange != nil {
+		items = append(items, [2]string{"Against the same days last year", fmt.Sprintf("%+.0f%%", *r.YearChange*100)})
 	}
 	for _, item := range items {
 		d.style("", 10, 110)

@@ -12,6 +12,8 @@ const plotHeight = height - margin.top - margin.bottom
 const maxBarWidth = 24
 const gap = 2
 const labelWidth = 34
+// Without this, empty periods would get an axis with absurdly small steps.
+const minTopWh = 1000
 
 export function BarChart({ label, bars, format, axisFormat }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>()
@@ -20,7 +22,7 @@ export function BarChart({ label, bars, format, axisFormat }: Props) {
 
   const slot = (width - margin.left - margin.right) / bars.length
   const barWidth = Math.max(1, Math.min(maxBarWidth, slot - gap))
-  const ticks = niceTicks(0, Math.max(...bars.map((bar) => bar.value), 0.001))
+  const ticks = niceTicks(0, Math.max(...bars.map((bar) => bar.value), minTopWh))
   const high = ticks[ticks.length - 1]
   const y = (value: number) => margin.top + plotHeight - position(value, 0, high, plotHeight)
   const labelEvery = Math.ceil(labelWidth / slot)
