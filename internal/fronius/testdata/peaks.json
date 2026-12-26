@@ -1,0 +1,56 @@
+{
+  "Body": {
+    "Data": {
+      "DAY_PMAX": {
+        "Unit": "W",
+        "Value": 2364
+      },
+      "DAY_UACMAX": {
+        "Unit": "V",
+        "Value": 242.30000000000001
+      },
+      "DAY_UDCMAX": {
+        "Unit": "V",
+        "Value": 136
+      },
+      "TOTAL_PMAX": {
+        "Unit": "W",
+        "Value": 6770
+      },
+      "TOTAL_UACMAX": {
+        "Unit": "V",
+        "Value": 287.80000000000001
+      },
+      "TOTAL_UDCMAX": {
+        "Unit": "V",
+        "Value": 472.19999999999999
+      },
+      "YEAR_PMAX": {
+        "Unit": "W",
+        "Value": 2364
+      },
+      "YEAR_UACMAX": {
+        "Unit": "V",
+        "Value": 242.30000000000001
+      },
+      "YEAR_UDCMAX": {
+        "Unit": "V",
+        "Value": 140.30000000000001
+      }
+    }
+  },
+  "Head": {
+    "RequestArguments": {
+      "DataCollection": "MinMaxInverterData",
+      "DeviceClass": "Inverter",
+      "DeviceId": "1",
+      "Scope": "Device"
+    },
+    "Status": {
+      "Code": 0,
+      "Reason": "",
+      "UserMessage": ""
+    },
+    "Timestamp": "2026-12-26T16:39:06+01:00"
+  }
+}

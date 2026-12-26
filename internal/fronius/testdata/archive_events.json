@@ -1,0 +1,4 @@
+{"Body":{"Data":{
+ "inverter/1":{"Data":{"InverterErrors":{"Unit":"Object","Values":{"23240":{"flags":["fatal","official"],"#":482}},"_comment":"channelId=16646144"}},"DeviceType":75,"NodeType":97,"Start":"2018-03-02T00:00:00+01:00","End":"2018-03-02T23:59:59+01:00"},
+ "broadcast/":{"Data":{"InverterEvents":{"Unit":"Object","Values":{"42060":{"#":3,"attr":{"Power":"20 [%]","Radient":"255 [1]","affect":"P"},"desc":"Power limitation 20%","flags":["send"]}},"_comment":"channelId=16711680"}},"Start":"2018-03-02T00:00:00+01:00","End":"2018-03-02T23:59:59+01:00"}}},
+ "Head":{"RequestArguments":{},"Status":{"Code":0,"ErrorDetail":{"Nodes":[]},"Reason":"","UserMessage":""},"Timestamp":"2018-03-02T11:42:50+01:00"}}
