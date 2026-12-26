@@ -1,4 +1,4 @@
-// Command dashboard collects data from the inverter and stores it.
+// Command dashboard collects data from the inverter, stores it and serves the dashboard.
 package main
 
 import (
@@ -9,13 +9,17 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
+	"time"
 	_ "time/tzdata"
 
 	"fronius-dashboard/internal/collector"
 	"fronius-dashboard/internal/config"
 	"fronius-dashboard/internal/fronius"
+	"fronius-dashboard/internal/httpapi"
 	"fronius-dashboard/internal/store"
+	"fronius-dashboard/web"
 )
 
 func main() {
@@ -42,12 +46,30 @@ func run(ctx context.Context, getenv func(string) string, logs io.Writer) (err e
 	}
 	defer func() { err = errors.Join(err, database.Close()) }()
 
+	app, err := web.App()
+	if err != nil {
+		return err
+	}
+
 	log := slog.New(slog.NewTextHandler(logs, nil))
-	log.Info("collecting", "since", settings.StartDate.Format("2006-01-02"), "database", settings.DatabasePath)
-	collector.New(client, database, collector.Config{
+	collect := collector.New(client, database, collector.Config{
 		StartDate: settings.StartDate,
 		BackupDir: settings.BackupDir,
-	}, log).Run(ctx)
+	}, log)
+	server := httpapi.Server{
+		Store: database, Latest: collect.Latest, StartDate: settings.StartDate, App: app, Log: log,
+	}
+	log.Info("starting", "address", settings.ListenAddress, "since", settings.StartDate.Format(time.DateOnly),
+		"database", settings.DatabasePath)
+
+	// If the web server fails, the collector stops too, so the whole program can be restarted.
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
+	var wg sync.WaitGroup
+	wg.Go(func() { collect.Run(ctx) })
+	err = httpapi.Serve(ctx, settings.ListenAddress, server.Handler())
+	stop()
+	wg.Wait()
 	log.Info("stopped")
-	return nil
+	return err
 }

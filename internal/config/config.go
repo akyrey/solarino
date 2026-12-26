@@ -17,6 +17,8 @@ type Config struct {
 	StartDate    time.Time
 	DatabasePath string
 	BackupDir    string
+	// ListenAddress is where the web server accepts connections.
+	ListenAddress string
 }
 
 // Load reads the settings through getenv and reports all problems together.
@@ -38,9 +40,10 @@ func Load(getenv func(string) string) (Config, error) {
 		return Config{}, errors.Join(problems...)
 	}
 	return Config{
-		InverterURL:  inverterURL,
-		StartDate:    startDate,
-		DatabasePath: cmp.Or(getenv("DATABASE_PATH"), "data/fronius.db"),
-		BackupDir:    cmp.Or(getenv("BACKUP_DIR"), "data/backups"),
+		InverterURL:   inverterURL,
+		StartDate:     startDate,
+		DatabasePath:  cmp.Or(getenv("DATABASE_PATH"), "data/fronius.db"),
+		BackupDir:     cmp.Or(getenv("BACKUP_DIR"), "data/backups"),
+		ListenAddress: cmp.Or(getenv("LISTEN_ADDRESS"), "127.0.0.1:8080"),
 	}, nil
 }

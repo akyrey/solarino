@@ -13,6 +13,7 @@ func TestRunCreatesTheDatabaseAndStopsCleanly(t *testing.T) {
 	settings := map[string]string{
 		"INVERTER_URL": "http://127.0.0.1:1", "START_DATE": "2026-12-01",
 		"DATABASE_PATH": path, "BACKUP_DIR": filepath.Join(t.TempDir(), "backups"),
+		"LISTEN_ADDRESS": "127.0.0.1:0",
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	logs := &cancelOnWrite{cancel: cancel}

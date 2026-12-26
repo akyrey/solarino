@@ -40,7 +40,7 @@ One Go binary with the built React app embedded, in one container.
 | `internal/store` | SQLite access, migrations, backups |
 | `internal/report` | Totals, earnings, CSV and PDF |
 | `internal/alert` | Alert rules, deduplication, Home Assistant notifications |
-| `internal/httpapi` | JSON API, server-sent events, static files |
+| `internal/httpapi` | JSON API, static files |
 | `web/` | React and TypeScript interface |
 
 ### Collection schedule
@@ -70,7 +70,7 @@ Timestamps are stored in UTC and grouped by Europe/Rome days. Totals come from `
 
 ### API
 
-`GET /api/live` (server-sent events), `/api/readings`, `/api/summary`, `/api/events`, `/api/reports` (JSON, CSV or PDF),
+`GET /api/live`, `/api/readings`, `/api/summary`, `/api/events`, `/api/reports` (JSON, CSV or PDF),
 `/api/tariffs` (GET, POST, PUT, DELETE), `/api/status`, and `/healthz`. JSON responses use one envelope: data, error, metadata.
 
 ### Configuration
@@ -81,7 +81,7 @@ The app checks them at startup and stops with a clear message if one is missing.
 
 ## Phases
 
-Progress: phases 1 and 2 completed on 2026-12-26. The overnight record needs the collector to run for a few nights.
+Progress: phases 1 to 3 completed on 2026-12-26. The overnight record needs the collector to run for a few nights.
 
 Each phase is written test-first, with at least 80% coverage, and ends with something usable.
 

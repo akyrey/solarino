@@ -5,6 +5,7 @@ import (
 	"context"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"fronius-dashboard/internal/fronius"
@@ -38,6 +39,7 @@ type Collector struct {
 	store    *store.Store
 	config   Config
 	log      *slog.Logger
+	latest   atomic.Pointer[Snapshot]
 }
 
 // New returns a collector. Call Run to start it.
@@ -64,7 +66,9 @@ func (c *Collector) watchLive(ctx context.Context) {
 		if err != nil {
 			c.log.Warn("live reading failed", "error", err)
 		}
-		if err := c.store.RecordStatus(ctx, statusOf(live, err, time.Now())); err != nil {
+		status := statusOf(live, err, time.Now())
+		c.remember(live, status)
+		if err := c.store.RecordStatus(ctx, status); err != nil {
 			c.log.Error("status not stored", "error", err)
 		}
 

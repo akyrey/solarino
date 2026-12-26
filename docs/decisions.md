@@ -29,3 +29,15 @@ Decisions made during implementation without asking, newest phase last. Each can
 16. **Status flipping at dusk is stored as it is.** On 2026-12-26 the inverter alternated between status 2 and status 3 with
     error 306 about every 30 seconds. This adds a few small rows per minute, which is acceptable while we learn how nights look.
     Phase 6 must judge status over time, not from a single answer, and may then store less.
+
+## Phase 3: API and screens (2026-12-26)
+
+17. **The page asks for live data every 15 seconds** instead of using a permanent connection. The inverter is read only that
+    often anyway, and this keeps working when a phone wakes up or changes network.
+18. **Charts are drawn without a library.** Two small components cover everything needed and keep the page light.
+19. **"Today" uses the inverter's own counter while it is producing,** because the stored data can be 30 minutes old. All other
+    totals come from stored readings.
+20. **Days with less than 98% of their readings are marked incomplete.**
+21. **Errors 306 and 307 count as normal.** They mean too little light and occur every morning and evening.
+22. **`cmd/demo` serves invented data** for development and browser tests. It never contacts the inverter.
+23. **Date fields follow the language of the device,** as browsers decide this. All other dates use the Italian order.

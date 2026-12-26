@@ -49,7 +49,7 @@ func nextDay(start, now time.Time, states map[string]store.DayState) (time.Time,
 	}
 	var next, lastAttempt time.Time
 	found := false
-	for day := start; day.Before(today); day = nextMidnight(day) {
+	for day := start; day.Before(today); day = store.NextMidnight(day) {
 		state := states[day.Format(time.DateOnly)]
 		if isDue(state) && (!found || state.AttemptedAt.Before(lastAttempt)) {
 			next, lastAttempt, found = day, state.AttemptedAt, true
@@ -93,7 +93,7 @@ func (c *Collector) markAttempt(ctx context.Context, day time.Time) {
 // withinDay drops readings that belong to another day. The inverter is known to miscalculate times
 // on days when the clock changes, and such readings would overwrite those of the neighbouring day.
 func withinDay(archive fronius.ArchiveDay, day time.Time) fronius.ArchiveDay {
-	end := nextMidnight(day)
+	end := store.NextMidnight(day)
 	readings := make([]fronius.Reading, 0, len(archive.Readings))
 	for _, reading := range archive.Readings {
 		if !reading.Time.Before(day) && reading.Time.Before(end) {
@@ -106,7 +106,7 @@ func withinDay(archive fronius.ArchiveDay, day time.Time) fronius.ArchiveDay {
 // isComplete tells whether data downloaded at now is final. A day without readings is final only
 // after a week of trying. firstAttempt is zero if the day was never tried before.
 func isComplete(day, now, firstAttempt time.Time, readings int) bool {
-	if now.Before(nextMidnight(day).Add(settleTime)) {
+	if now.Before(store.NextMidnight(day).Add(settleTime)) {
 		return false
 	}
 	triedLongEnough := !firstAttempt.IsZero() && now.Sub(firstAttempt) >= emptyDayPatience
@@ -115,10 +115,6 @@ func isComplete(day, now, firstAttempt time.Time, readings int) bool {
 
 func startOfDay(t time.Time) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location())
-}
-
-func nextMidnight(day time.Time) time.Time {
-	return time.Date(day.Year(), day.Month(), day.Day()+1, 0, 0, 0, 0, day.Location())
 }
 
 func wait(ctx context.Context, duration time.Duration) {

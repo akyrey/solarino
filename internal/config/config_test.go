@@ -22,6 +22,9 @@ func TestLoadUsesDefaultsForOptionalSettings(t *testing.T) {
 	if got.DatabasePath != "data/fronius.db" || got.BackupDir != "data/backups" {
 		t.Errorf("paths = %q, %q", got.DatabasePath, got.BackupDir)
 	}
+	if got.ListenAddress != "127.0.0.1:8080" {
+		t.Errorf("address = %q, want one that other computers cannot reach", got.ListenAddress)
+	}
 }
 
 func TestLoadReportsEveryProblemAtOnce(t *testing.T) {

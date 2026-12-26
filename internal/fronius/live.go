@@ -103,3 +103,31 @@ func realtimeQuery(collection string) url.Values {
 		"DataCollection": {collection},
 	}
 }
+
+// Condition summarises what the inverter is doing.
+type Condition string
+
+const (
+	ConditionProducing Condition = "producing"
+	// ConditionIdle covers starting, standing by and sleeping.
+	ConditionIdle  Condition = "idle"
+	ConditionFault Condition = "fault"
+)
+
+const statusError = 10
+
+// Errors reported on every ordinary morning and evening: too little power (306) or voltage (307) to feed in.
+func isRoutineError(code int) bool { return code == 0 || code == 306 || code == 307 }
+
+// Condition tells whether the inverter is producing, idle or faulty.
+func (l Live) Condition() Condition {
+	hasFault := l.ErrorCode != nil && !isRoutineError(*l.ErrorCode) || l.StatusCode != nil && *l.StatusCode == statusError
+	switch {
+	case hasFault:
+		return ConditionFault
+	case l.PowerW != nil && *l.PowerW > 0:
+		return ConditionProducing
+	default:
+		return ConditionIdle
+	}
+}

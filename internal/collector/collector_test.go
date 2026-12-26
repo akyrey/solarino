@@ -309,6 +309,33 @@ func TestPeaksAreReadOnlyWhileProducing(t *testing.T) {
 	})
 }
 
+func TestLatestKeepsTheLastReadingWhenContactIsLost(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		f := setUp(t)
+		lost := time.Now().Add(time.Minute)
+		f.inverter.live = func() (fronius.Live, error) {
+			if time.Now().Before(lost) {
+				return producing()
+			}
+			return fronius.Live{}, errOffline
+		}
+		c := New(f.inverter, f.store, f.config, slog.New(slog.DiscardHandler))
+		if c.Latest().Live != nil {
+			t.Error("a snapshot exists before the first request")
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
+		defer cancel()
+
+		c.Run(ctx)
+
+		got := c.Latest()
+		if got.State != store.StateUnreachable || got.Live == nil || *got.Live.PowerW != 1500 || !got.CheckedAt.After(got.Live.Time) {
+			t.Errorf("got %+v", got)
+		}
+	})
+}
+
 func TestStatusOf(t *testing.T) {
 	t.Parallel()
 	live, _ := asleep()
