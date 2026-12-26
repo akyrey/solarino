@@ -45,7 +45,7 @@ Decisions made during implementation without asking, newest phase last. Each can
 
 ## Phase 4: deployment (2026-12-26)
 
-24. **The image is built and started by CI only.** The routing through Traefik and Authentik still has to be checked on the server.
+24. **CI builds, starts and publishes the image,** and only after all other checks pass. The routing through Traefik and Authentik still has to be checked on the server.
 25. **Compose refuses to start without an Authentik middleware name,** so the dashboard cannot be opened to everybody by accident.
 26. **The container is locked down:** no root user, read-only file system, no extra privileges, no published port.
 

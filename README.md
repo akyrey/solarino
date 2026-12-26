@@ -67,6 +67,13 @@ The dashboard has no login of its own, and any container in the Traefik network 
 only holds services you trust. To restore a backup, stop the container and copy the file to `/data/solarino.db` in the `data`
 volume, removing `solarino.db-wal` and `solarino.db-shm` there.
 
+### Published image
+
+CI tests every push to `main` and then publishes the image to Docker Hub for amd64 and arm64, as `main` and `sha-<commit>`.
+A Git tag such as `v1.2.0` also publishes `1.2.0`, `1.2` and `latest`. In the GitHub repository, set the variable
+`DOCKERHUB_USERNAME` and the secret `DOCKERHUB_TOKEN` (an access token with read and write permission). Without the variable,
+CI only builds and tests the image.
+
 ## Development
 
 `go run ./cmd/demo` serves the dashboard with invented data at <http://127.0.0.1:8090>, without an inverter.
